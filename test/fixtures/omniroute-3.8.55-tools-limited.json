@@ -1,0 +1,4020 @@
+{
+  "note": "tools/list output of an OmniRoute 3.8.55 server, captured with a limited (mcp:connect plus read scopes) key. Tool names, descriptions and schemas are OmniRoute content (MIT); see THIRD-PARTY-NOTICES.md.",
+  "capturedAt": "2026-12-19T03:23:12.337Z",
+  "endpoint": "/api/mcp/stream",
+  "protocolVersion": "2025-06-18",
+  "serverInfo": {
+    "name": "omniroute",
+    "version": "3.8.55"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": true
+    }
+  },
+  "keyScopes": [
+    "self:usage",
+    "self:account-quota",
+    "mcp:connect",
+    "read:cache",
+    "read:catalog",
+    "read:combos",
+    "read:compression",
+    "read:gamification",
+    "read:health",
+    "read:local-corpus",
+    "read:memory",
+    "read:models",
+    "read:notion",
+    "read:obsidian",
+    "read:plugins",
+    "read:quota",
+    "read:radar",
+    "read:skills",
+    "read:tools",
+    "read:usage"
+  ],
+  "connected": true,
+  "toolCount": 126,
+  "notes": [
+    "Captured after mcp:connect and read scopes were added to this key on 2026-12-18. Before that, MCP answered 403.",
+    "tools/list shows every tool, including ones this key cannot call. callableByScope is worked out from keyScopes; a true value does not guarantee the call works.",
+    "read:proxies was left out because omniroute_oneproxy_rotate changes the proxy pool but only asks for that read scope."
+  ],
+  "tools": [
+    {
+      "name": "omniroute_get_health",
+      "description": "Returns OmniRoute health status including uptime, memory, circuit breakers, rate limits, and cache stats",
+      "annotations": null,
+      "requiredScopes": [
+        "read:health"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "description": "No parameters required"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_list_combos",
+      "description": "Lists all configured combos (model chains) with strategies and optional metrics",
+      "annotations": null,
+      "requiredScopes": [
+        "read:combos"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "includeMetrics": {
+            "description": "Include request count, success rate, latency, and cost metrics per combo",
+            "type": "boolean"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_get_combo_metrics",
+      "description": "Returns detailed performance metrics for specific combo",
+      "annotations": null,
+      "requiredScopes": [
+        "read:combos"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "comboId": {
+            "type": "string",
+            "description": "ID of the combo to get metrics for"
+          }
+        },
+        "required": [
+          "comboId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_switch_combo",
+      "description": "Activates or deactivates combo for routing",
+      "annotations": null,
+      "requiredScopes": [
+        "write:combos"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "comboId": {
+            "type": "string",
+            "description": "ID of the combo to activate/deactivate"
+          },
+          "active": {
+            "type": "boolean",
+            "description": "Whether to enable or disable the combo"
+          }
+        },
+        "required": [
+          "comboId",
+          "active"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_create_combo",
+      "description": "Registers new combo (model chain) with name, models, and strategy",
+      "annotations": null,
+      "requiredScopes": [
+        "write:combos"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Unique combo name (letters, numbers, spaces, -, _, /, ., [ and ])"
+          },
+          "description": {
+            "description": "Optional human-readable description",
+            "type": "string",
+            "maxLength": 2000
+          },
+          "strategy": {
+            "description": "Routing strategy (default: priority)",
+            "type": "string",
+            "enum": [
+              "priority",
+              "weighted",
+              "round-robin",
+              "context-relay",
+              "fill-first",
+              "p2c",
+              "random",
+              "least-used",
+              "cost-optimized",
+              "reset-aware",
+              "reset-window",
+              "expiry-first",
+              "headroom",
+              "quota-weighted",
+              "strict-random",
+              "auto",
+              "lkgp",
+              "context-optimized",
+              "cache-optimized",
+              "fusion",
+              "pipeline",
+              "jev"
+            ]
+          },
+          "models": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "description": "Provider name (e.g., 'claude', 'gemini')"
+                },
+                "model": {
+                  "type": "string",
+                  "description": "Model ID for that provider"
+                }
+              },
+              "required": [
+                "provider",
+                "model"
+              ]
+            },
+            "description": "Ordered model chain; order defines priority"
+          }
+        },
+        "required": [
+          "name",
+          "models"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_check_quota",
+      "description": "Checks remaining API quota for one or all providers",
+      "annotations": null,
+      "requiredScopes": [
+        "read:quota"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "description": "Filter by provider name (e.g., 'claude', 'gemini'). If omitted, returns all providers.",
+            "type": "string"
+          },
+          "connectionId": {
+            "description": "Filter by specific connection ID",
+            "type": "string"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_route_request",
+      "description": "Sends chat completion request through OmniRoute intelligent routing",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:completions"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Model identifier (e.g., 'claude-sonnet-4', 'gpt-4o')"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "role",
+                "content"
+              ]
+            },
+            "description": "Chat messages in OpenAI format"
+          },
+          "combo": {
+            "description": "Optional combo name or ID; takes precedence over model during routing",
+            "type": "string",
+            "minLength": 1
+          },
+          "budget": {
+            "description": "Maximum cost in USD for this request",
+            "type": "number"
+          },
+          "role": {
+            "description": "Task role hint for intelligent routing",
+            "type": "string",
+            "enum": [
+              "coding",
+              "review",
+              "planning",
+              "analysis"
+            ]
+          },
+          "stream": {
+            "default": false,
+            "description": "Whether to stream the response",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "messages"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_cost_report",
+      "description": "Generates cost report for specified period",
+      "annotations": null,
+      "requiredScopes": [
+        "read:usage"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "period": {
+            "default": "session",
+            "description": "Time period for the cost report",
+            "type": "string",
+            "enum": [
+              "session",
+              "day",
+              "week",
+              "month"
+            ]
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_list_models_catalog",
+      "description": "Lists all available AI models across providers with capabilities and pricing",
+      "annotations": null,
+      "requiredScopes": [
+        "read:models"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "description": "Filter by provider name",
+            "type": "string"
+          },
+          "capability": {
+            "description": "Filter by model capability",
+            "type": "string",
+            "enum": [
+              "chat",
+              "embedding",
+              "image",
+              "audio",
+              "video",
+              "rerank",
+              "moderation"
+            ]
+          },
+          "query": {
+            "description": "Case-insensitive search across model IDs, providers, and capabilities",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "mode": {
+            "default": "models",
+            "description": "Return a bounded model page or aggregate counts only",
+            "type": "string",
+            "enum": [
+              "models",
+              "summary"
+            ]
+          },
+          "limit": {
+            "default": 50,
+            "description": "Models per page (default 50, maximum 100)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "cursor": {
+            "description": "Opaque cursor returned by the previous page",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "pattern": "^v1\\.[A-Za-z0-9_-]+$"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_radar_catalog",
+      "description": "Reads local signed Radar catalog with optional provider and family filters",
+      "annotations": null,
+      "requiredScopes": [
+        "read:radar"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "description": "Filter by provider id",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "familyId": {
+            "description": "Filter by curated family id",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "enabledOnly": {
+            "default": true,
+            "description": "Exclude models disabled by the Radar feed",
+            "type": "boolean"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_simulate_route",
+      "description": "Simulates routing path request would take without executing it (dry-run)",
+      "annotations": null,
+      "requiredScopes": [
+        "read:health",
+        "read:combos"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "Target model for simulation"
+          },
+          "promptTokenEstimate": {
+            "type": "number",
+            "description": "Estimated prompt token count"
+          },
+          "combo": {
+            "description": "Specific combo to simulate (default: active combo)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "promptTokenEstimate"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_set_budget_guard",
+      "description": "Sets session budget limit with configurable action when exceeded (degrade/block/alert)",
+      "annotations": null,
+      "requiredScopes": [
+        "write:budget"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "maxCost": {
+            "type": "number",
+            "description": "Maximum cost in USD for this session"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "degrade",
+              "block",
+              "alert"
+            ],
+            "description": "Action when budget is exceeded"
+          },
+          "degradeToTier": {
+            "description": "If action=degrade, which tier to fall back to",
+            "type": "string",
+            "enum": [
+              "cheap",
+              "free"
+            ]
+          }
+        },
+        "required": [
+          "maxCost",
+          "action"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_set_routing_strategy",
+      "description": "Updates combo routing strategy at runtime (priority/weighted/round-robin/auto/etc.)",
+      "annotations": null,
+      "requiredScopes": [
+        "write:combos"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "comboId": {
+            "type": "string",
+            "description": "Combo ID or name to update"
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "priority",
+              "weighted",
+              "round-robin",
+              "context-relay",
+              "fill-first",
+              "p2c",
+              "random",
+              "least-used",
+              "cost-optimized",
+              "reset-aware",
+              "reset-window",
+              "expiry-first",
+              "headroom",
+              "quota-weighted",
+              "strict-random",
+              "auto",
+              "lkgp",
+              "context-optimized",
+              "cache-optimized",
+              "fusion",
+              "pipeline",
+              "jev"
+            ],
+            "description": "Routing strategy to apply"
+          },
+          "autoRoutingStrategy": {
+            "description": "Optional strategy used by auto mode (only used when strategy='auto')",
+            "type": "string",
+            "enum": [
+              "rules",
+              "score",
+              "cost",
+              "eco",
+              "latency",
+              "fast",
+              "sla-aware",
+              "sla",
+              "lkgp",
+              "nadir",
+              "decision"
+            ]
+          }
+        },
+        "required": [
+          "comboId",
+          "strategy"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_set_resilience_profile",
+      "description": "Applies resilience profile controlling circuit breakers, retries, timeouts, and fallback depth",
+      "annotations": null,
+      "requiredScopes": [
+        "write:resilience"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string",
+            "enum": [
+              "aggressive",
+              "balanced",
+              "conservative"
+            ],
+            "description": "Resilience profile to apply"
+          }
+        },
+        "required": [
+          "profile"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_test_combo",
+      "description": "Tests each provider in combo with real prompt, reporting latency, cost, and success per provider",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:completions",
+        "read:combos"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "comboId": {
+            "type": "string",
+            "description": "ID of the combo to test"
+          },
+          "testPrompt": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Short test prompt (max 500 chars)"
+          }
+        },
+        "required": [
+          "comboId",
+          "testPrompt"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_get_provider_metrics",
+      "description": "Returns detailed metrics for specific provider including latency percentiles and circuit breaker state",
+      "annotations": null,
+      "requiredScopes": [
+        "read:health"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "Provider name (e.g., 'claude', 'antigravity', 'codex')"
+          }
+        },
+        "required": [
+          "provider"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_best_combo_for_task",
+      "description": "Recommends best combo for task type based on provider fitness and constraints",
+      "annotations": null,
+      "requiredScopes": [
+        "read:combos",
+        "read:health"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "taskType": {
+            "type": "string",
+            "enum": [
+              "coding",
+              "review",
+              "planning",
+              "analysis",
+              "debugging",
+              "documentation"
+            ],
+            "description": "Type of task to find the best combo for"
+          },
+          "budgetConstraint": {
+            "description": "Maximum cost in USD",
+            "type": "number"
+          },
+          "latencyConstraint": {
+            "description": "Maximum acceptable latency in ms",
+            "type": "number"
+          }
+        },
+        "required": [
+          "taskType"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_explain_route",
+      "description": "Explains why request was routed to specific provider, showing scoring factors and fallbacks",
+      "annotations": null,
+      "requiredScopes": [
+        "read:health",
+        "read:usage"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "Request ID from the X-Request-Id header"
+          }
+        },
+        "required": [
+          "requestId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_pick_fastest_model",
+      "description": "Picks fastest reliable provider-model pair from live telemetry.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:combos",
+        "read:health",
+        "read:usage"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "comboId": {
+            "description": "Optional combo id or name to scope the ranking to. Omit to rank across all enabled combos.",
+            "type": "string"
+          },
+          "includeUnhealthy": {
+            "description": "When true, OPEN-circuit candidates are scored (sorted to the bottom) instead of filtered out.",
+            "type": "boolean"
+          },
+          "weights": {
+            "description": "Optional speed-ranking weight overrides merged onto the defaults.",
+            "type": "object",
+            "properties": {
+              "ttft": {
+                "type": "number",
+                "minimum": 0
+              },
+              "tps": {
+                "type": "number",
+                "minimum": 0
+              },
+              "e2e": {
+                "type": "number",
+                "minimum": 0
+              },
+              "p95": {
+                "type": "number",
+                "minimum": 0
+              },
+              "health": {
+                "type": "number",
+                "minimum": 0
+              },
+              "reliability": {
+                "type": "number",
+                "minimum": 0
+              },
+              "stability": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "applyToCombo": {
+            "description": "When true + comboId present, switches the combo to auto/latency routing.",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Ranked result limit.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_get_session_snapshot",
+      "description": "Returns full snapshot of current working session: cost, tokens, top models, errors, budget status",
+      "annotations": null,
+      "requiredScopes": [
+        "read:usage"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "description": "No parameters required"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_db_health_check",
+      "description": "Diagnoses or repairs OmniRoute database drift, including broken combo references and orphan quota/domain rows",
+      "annotations": null,
+      "requiredScopes": [
+        "read:health",
+        "write:resilience"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "autoRepair": {
+            "description": "When true, runs the database auto-repair flow before returning the result",
+            "type": "boolean"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_sync_pricing",
+      "description": "Syncs pricing data from external sources (LiteLLM) into OmniRoute without overwriting user-set prices",
+      "annotations": null,
+      "requiredScopes": [
+        "pricing:write"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sources": {
+            "description": "External pricing sources to sync from (default: ['litellm'])",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dryRun": {
+            "description": "If true, preview sync results without saving to database",
+            "type": "boolean"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_web_search",
+      "description": "Performs web search using OmniRoute's search gateway. Supports multiple providers (Serper, Brave, Perplexity, Exa, Tavily) with automatic failover. Returns search results with titles, URLs, snippets, and position data.",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:search"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "The search query string"
+          },
+          "max_results": {
+            "default": 5,
+            "description": "Maximum number of search results to return",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "search_type": {
+            "default": "web",
+            "description": "Type of search to perform",
+            "type": "string",
+            "enum": [
+              "web",
+              "news"
+            ]
+          },
+          "provider": {
+            "description": "Specific search provider to use",
+            "type": "string",
+            "enum": [
+              "serper-search",
+              "brave-search",
+              "perplexity-search",
+              "exa-search",
+              "tavily-search",
+              "nimble-search",
+              "kimi-search",
+              "firecrawl",
+              "google-pse-search",
+              "linkup-search",
+              "searchapi-search",
+              "youcom-search",
+              "searxng-search",
+              "ollama-search",
+              "zai-search",
+              "jina-search",
+              "context7",
+              "duckduckgo-free",
+              "x-search",
+              "xquik-search",
+              "anysearch-search",
+              "parallel-search",
+              "keenable-search",
+              "aimlapi-search",
+              "codex-search"
+            ]
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_x_search",
+      "description": "Search X (Twitter) through OmniRoute using SuperGrok / xAI server-side x_search. Requires xai-oauth or xAI API key. Not web search.",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:search"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "X search query (keywords, topic, or @handle)"
+          },
+          "max_results": {
+            "default": 5,
+            "description": "Maximum number of X results to return",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "provider": {
+            "default": "x-search",
+            "description": "X search backend: x-search uses xAI/SuperGrok; xquik-search uses Xquik",
+            "type": "string",
+            "enum": [
+              "x-search",
+              "xquik-search"
+            ]
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_web_fetch",
+      "description": "Fetches and extracts content from a URL using OmniRoute's web fetch gateway. Supports multiple providers (Firecrawl, Jina Reader, Tavily) with automatic failover. Returns page content as markdown, HTML, links, or screenshot, along with metadata.",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:search"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The URL to fetch content from"
+          },
+          "provider": {
+            "description": "Specific fetch provider to use (default: first available). context7 expects a library reference URL (context7.com/<owner>/<repo>) and is explicit-only.",
+            "type": "string",
+            "enum": [
+              "firecrawl",
+              "jina-reader",
+              "tavily-search",
+              "tinyfish",
+              "anysearch-search",
+              "context7",
+              "nimble-search",
+              "parallel-search",
+              "keenable-search",
+              "aimlapi"
+            ]
+          },
+          "format": {
+            "default": "markdown",
+            "description": "Output format for the fetched content",
+            "type": "string",
+            "enum": [
+              "markdown",
+              "html",
+              "links",
+              "screenshot"
+            ]
+          },
+          "include_metadata": {
+            "default": false,
+            "description": "Include page metadata (title, description) in the response",
+            "type": "boolean"
+          },
+          "depth": {
+            "description": "Crawl depth for Firecrawl (0 = single page, max 2)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "wait_for_selector": {
+            "description": "CSS selector to wait for before extracting content (Firecrawl only)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_cache_stats",
+      "description": "Returns cache statistics including semantic cache hit rate, prompt cache metrics by provider, and idempotency layer stats.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:cache"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "description": "No parameters required"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_cache_flush",
+      "description": "Flush cache entries. Provide signature to invalidate single entry, model to invalidate all entries for model, or omit both to clear all.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:cache"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "signature": {
+            "description": "Specific cache signature to invalidate",
+            "type": "string"
+          },
+          "model": {
+            "description": "Invalidate all entries for a specific model",
+            "type": "string"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_oneproxy_fetch",
+      "description": "Fetch free proxies from the 1proxy marketplace with optional filters for protocol, country, and quality. Returns validated proxies with quality scores.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:proxies"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "protocol": {
+            "description": "Filter by protocol: http, https, socks4, socks5",
+            "type": "string"
+          },
+          "countryCode": {
+            "description": "Filter by country code (e.g. US, DE)",
+            "type": "string"
+          },
+          "minQuality": {
+            "description": "Minimum quality score (0-100)",
+            "type": "number"
+          },
+          "limit": {
+            "description": "Maximum number of proxies to return",
+            "type": "number"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_oneproxy_rotate",
+      "description": "Get next available free proxy from the 1proxy pool using specified rotation strategy.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:proxies"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "strategy": {
+            "description": "Rotation strategy: quality (best first), random, or sequential",
+            "type": "string",
+            "enum": [
+              "random",
+              "quality",
+              "sequential"
+            ]
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_oneproxy_stats",
+      "description": "Returns 1proxy sync status and statistics: total proxies, average quality, sync history, and distribution by protocol and country.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:proxies"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "description": "No parameters required"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_tool_search",
+      "description": "Search MCP tools by keyword; returns compact one-line TS signatures for token-efficient discovery.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:tools"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Natural-language or keyword query over tool names/descriptions"
+          },
+          "limit": {
+            "description": "Max results (default 8)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 25
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "description": "Search available MCP tools by keyword"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_memory_search",
+      "description": "Search memories by query, type, or API key with token budget enforcement",
+      "annotations": null,
+      "requiredScopes": [
+        "read:memory"
+      ],
+      "scopeSource": "source v3.8.55 tools/memoryTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "factual",
+              "episodic",
+              "procedural",
+              "semantic"
+            ]
+          },
+          "maxTokens": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 8000
+          },
+          "limit": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_memory_add",
+      "description": "Add new memory entry",
+      "annotations": null,
+      "requiredScopes": [
+        "write:memory"
+      ],
+      "scopeSource": "source v3.8.55 tools/memoryTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "factual",
+              "episodic",
+              "procedural",
+              "semantic"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "metadata": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "type",
+          "key",
+          "content"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_memory_clear",
+      "description": "Clear memories for an API key, optionally filtered by type or age",
+      "annotations": null,
+      "requiredScopes": [
+        "write:memory"
+      ],
+      "scopeSource": "source v3.8.55 tools/memoryTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "factual",
+              "episodic",
+              "procedural",
+              "semantic"
+            ]
+          },
+          "olderThan": {
+            "type": "string"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_skills_list",
+      "description": "List all registered skills with optional filtering by API key or name",
+      "annotations": null,
+      "requiredScopes": [
+        "read:skills"
+      ],
+      "scopeSource": "source v3.8.55 tools/skillTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_skills_enable",
+      "description": "Enable or disable specific skill by ID",
+      "annotations": null,
+      "requiredScopes": [
+        "write:skills"
+      ],
+      "scopeSource": "source v3.8.55 tools/skillTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          },
+          "skillId": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "apiKeyId",
+          "skillId",
+          "enabled"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_skills_execute",
+      "description": "Execute skill with provided input and return result",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 tools/skillTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          },
+          "skillName": {
+            "type": "string"
+          },
+          "input": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "apiKeyId",
+          "skillName",
+          "input"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_skills_executions",
+      "description": "List recent skill execution history",
+      "annotations": null,
+      "requiredScopes": [
+        "read:skills"
+      ],
+      "scopeSource": "source v3.8.55 tools/skillTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_agent_skills_list",
+      "description": "List OmniRoute agent skills with optional filtering by category (api/cli/config) or area. Returns skill metadata including id, name, description, endpoints/commands, and URLs.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:catalog"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "category": {
+            "description": "Filter by category: 'api', 'cli', or 'config'",
+            "type": "string",
+            "enum": [
+              "api",
+              "cli",
+              "config"
+            ]
+          },
+          "area": {
+            "description": "Filter by area (e.g. 'providers', 'models', 'cli-serve')",
+            "type": "string"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_agent_skills_get",
+      "description": "Get detailed metadata and SKILL.md markdown for single agent skill by its canonical ID. Returns all skill fields plus raw markdown content.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:catalog"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Canonical skill ID (e.g. 'omni-providers', 'cli-serve')"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_agent_skills_coverage",
+      "description": "Returns current SKILL.md coverage stats: how many of the 23 API, 21 CLI, and 1 config skill have generated SKILL.md files on filesystem vs catalog total.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:catalog"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_github_skills_search",
+      "description": "Search GitHub for agent skill repositories that contain SKILL.md, CLAUDE.md,.cursorrules, or similar agent configuration files. Returns scored results sorted by relevance. Scores are 0.0–1.0 based on stars, name signals, description keywords, and topic tags. Ideal for discovering community agent skills from GitHub.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:skills"
+      ],
+      "scopeSource": "source v3.8.55 tools/githubSkillTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "description": "Optional search text to filter results",
+            "type": "string"
+          },
+          "minStars": {
+            "default": 1,
+            "description": "Minimum GitHub stars",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "maxResults": {
+            "default": 50,
+            "description": "Max repos to return",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "minScore": {
+            "default": 0,
+            "description": "Minimum relevance score filter",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_github_skills_scan",
+      "description": "Scan SKILL.md or README content from a GitHub repo for blocked patterns including eval(base64), hardcoded secrets (API keys, passwords, private keys), dangerous function calls (os.system, subprocess.Popen), and other malware indicators. Returns findings with context or 'clean' status.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:skills"
+      ],
+      "scopeSource": "source v3.8.55 tools/githubSkillTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "repoName": {
+            "type": "string",
+            "description": "Full repo name (e.g. 'user/repo')"
+          },
+          "content": {
+            "type": "string",
+            "description": "SKILL.md or README content to scan"
+          }
+        },
+        "required": [
+          "repoName",
+          "content"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_github_skills_install",
+      "description": "Preview or plan installation of discovered GitHub skill into one or more agent directories (Hermes: ~/AppData/Local/hermes/skills/, Claude: ~/.claude/skills/, Gemini: ~/.gemini/skills/, OpenCode: ~/.opencode/skills/). Categorizes skill based on its name and description. Returns target paths where skill would be installed.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:skills",
+        "write:skills"
+      ],
+      "scopeSource": "source v3.8.55 tools/githubSkillTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "repoName": {
+            "type": "string",
+            "description": "Full repo name to install"
+          },
+          "targets": {
+            "default": [
+              "hermes"
+            ],
+            "description": "Where to install the skill",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "hermes",
+                "claude",
+                "gemini",
+                "opencode"
+              ]
+            }
+          },
+          "description": {
+            "default": "",
+            "description": "Repo description for category inference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repoName"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "plugin_list",
+      "description": "List all installed plugins with their status, hooks, and metadata.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:plugins"
+      ],
+      "scopeSource": "source v3.8.55 tools/pluginTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "Filter by plugin status",
+            "type": "string",
+            "enum": [
+              "installed",
+              "active",
+              "inactive",
+              "error"
+            ]
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "plugin_install",
+      "description": "Install plugin from local directory inside plugin sources directory.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:plugins"
+      ],
+      "scopeSource": "source v3.8.55 tools/pluginTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute path to a plugin directory (containing plugin.json) inside the plugin sources directory"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "plugin_activate",
+      "description": "Activate installed plugin (loads hooks into the request pipeline).",
+      "annotations": null,
+      "requiredScopes": [
+        "write:plugins"
+      ],
+      "scopeSource": "source v3.8.55 tools/pluginTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Plugin name (kebab-case)"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "plugin_deactivate",
+      "description": "Deactivate active plugin (unloads hooks from the request pipeline).",
+      "annotations": null,
+      "requiredScopes": [
+        "write:plugins"
+      ],
+      "scopeSource": "source v3.8.55 tools/pluginTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Plugin name (kebab-case)"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "plugin_uninstall",
+      "description": "Uninstall a plugin (deactivates, removes files, removes from DB).",
+      "annotations": null,
+      "requiredScopes": [
+        "write:plugins"
+      ],
+      "scopeSource": "source v3.8.55 tools/pluginTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Plugin name (kebab-case)"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "plugin_configure",
+      "description": "Get or update plugin's configuration.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:plugins"
+      ],
+      "scopeSource": "source v3.8.55 tools/pluginTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Plugin name"
+          },
+          "config": {
+            "description": "New config values to merge (omit to just read current config)",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "plugin_executions",
+      "description": "View plugin execution metrics (from plugin_analytics table).",
+      "annotations": null,
+      "requiredScopes": [
+        "read:plugins"
+      ],
+      "scopeSource": "source v3.8.55 tools/pluginTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Filter by plugin name",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Max results to return",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "plugin_scan",
+      "description": "Scan plugin directory for new plugins and sync with DB.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:plugins"
+      ],
+      "scopeSource": "source v3.8.55 tools/pluginTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_compression_status",
+      "description": "Returns current compression configuration, strategy, analytics summary (requests compressed, tokens saved, avg ratio), and provider-aware cache statistics.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "description": "No parameters required"
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_compression_configure",
+      "description": "Configure compression settings at runtime. Supports enabling/disabling compression, changing strategy (off/lite/standard/aggressive/ultra/rtk/stacked), adjusting maxTokens threshold, targetRatio, auto-trigger mode, system prompt preservation, and MCP description compression.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "strategy": {
+            "description": "Compression mode",
+            "type": "string",
+            "enum": [
+              "off",
+              "lite",
+              "standard",
+              "aggressive",
+              "ultra",
+              "rtk",
+              "codex-responses",
+              "stacked",
+              "omniglyph"
+            ]
+          },
+          "autoTriggerMode": {
+            "type": "string",
+            "enum": [
+              "off",
+              "lite",
+              "standard",
+              "aggressive",
+              "ultra",
+              "rtk",
+              "codex-responses",
+              "stacked",
+              "omniglyph"
+            ]
+          },
+          "maxTokens": {
+            "description": "Maximum tokens before compression triggers",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "targetRatio": {
+            "description": "Target compression ratio (0.0–1.0)",
+            "type": "number"
+          },
+          "preserveSystemPrompt": {
+            "type": "boolean"
+          },
+          "mcpDescriptionCompressionEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_set_compression_engine",
+      "description": "Set active compression engine and Caveman/RTK runtime options.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "engine": {
+            "type": "string",
+            "enum": [
+              "off",
+              "caveman",
+              "rtk",
+              "codex-responses",
+              "stacked"
+            ]
+          },
+          "cavemanIntensity": {
+            "type": "string",
+            "enum": [
+              "lite",
+              "full",
+              "ultra"
+            ]
+          },
+          "rtkIntensity": {
+            "type": "string",
+            "enum": [
+              "minimal",
+              "standard",
+              "aggressive"
+            ]
+          },
+          "outputMode": {
+            "type": "boolean"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_list_compression_combos",
+      "description": "List compression combos and their engine pipelines.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_compression_combo_stats",
+      "description": "Get compression analytics grouped by engine and compression combo.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "comboId": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string",
+            "enum": [
+              "24h",
+              "7d",
+              "30d",
+              "all"
+            ]
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_ccr_store",
+      "description": "Store verbatim content in caller-isolated in-memory CCR store and return ccr:// reference plus compatible CCR marker. Entries expire automatically and are not persisted across restarts.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Verbatim content to keep in the in-memory CCR store (maximum 2 MiB UTF-8)"
+          },
+          "contentType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "ttlSeconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 604800
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_ccr_retrieve",
+      "description": "Retrieve verbatim content block stored by the CCR compression engine. When large block is compressed, marker `[CCR retrieve hash=<24hex> chars=N]` is inserted. Pass hash from marker to this tool to get original text back. Optional `mode` (head/tail/lines/grep/stats) retrieves slice or summary instead of whole block; omit for full block. Scope: read:compression. Always available (sticky-on).",
+      "annotations": null,
+      "requiredScopes": [
+        "read:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$",
+            "description": "24-hex content hash from a CCR marker or ccr:// URI"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "full",
+              "head",
+              "tail",
+              "lines",
+              "grep",
+              "stats"
+            ]
+          },
+          "n": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 10000
+          },
+          "start": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "end": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "pattern": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "unique": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hash"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_ccr_inspect",
+      "description": "Inspect metadata for caller-owned CCR block without returning its content.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$",
+            "description": "24-hex content hash from a CCR marker or ccr:// URI"
+          }
+        },
+        "required": [
+          "hash"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_ccr_list",
+      "description": "List paginated metadata for CCR blocks owned by current caller.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_ccr_delete",
+      "description": "Delete caller-owned block from in-memory CCR store.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$",
+            "description": "24-hex content hash from a CCR marker or ccr:// URI"
+          }
+        },
+        "required": [
+          "hash"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_ccr_stats",
+      "description": "Return caller-scoped CCR entry and byte usage, lifecycle counters, and in-memory store limits.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:compression"
+      ],
+      "scopeSource": "live /api/mcp/tools",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_rtk_discover",
+      "description": "Mine opt-in RTK raw-output sample store for recurring noise lines and return them as ranked candidates operator can turn into strip/collapse filters. Read-only; suggestions only. Scope: read:compression.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:compression"
+      ],
+      "scopeSource": "source v3.8.55 tools/compressionTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "description": "Max samples to scan (default 500)",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2000
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_rtk_learn",
+      "description": "Suggest an RTK filter draft for specific command, learned from that command's captured outputs in opt-in raw-output sample store. Read-only; returns draft for operator to review and save. Scope: read:compression.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:compression"
+      ],
+      "scopeSource": "source v3.8.55 tools/compressionTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "The command to learn an RTK filter draft for"
+          },
+          "limit": {
+            "description": "Max samples to scan (default 500)",
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2000
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_pool_status",
+      "description": "Returns session pool status for specific provider or all providers. Includes session counts by state (active/cooldown/dead), request totals, success rate, and throughput.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:health"
+      ],
+      "scopeSource": "source v3.8.55 tools/poolTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "description": "Provider name (e.g. 'pollinations'). Omit to list all pools",
+            "type": "string"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_pool_sessions",
+      "description": "Lists all sessions in provider's pool with per-session details: fingerprint, status, request counts, inflight, cooldown remaining, and age.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:health"
+      ],
+      "scopeSource": "source v3.8.55 tools/poolTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "Provider name (e.g. 'pollinations')"
+          }
+        },
+        "required": [
+          "provider"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_pool_reset",
+      "description": "Shuts down and removes all sessions for provider's pool. New pool will be created automatically on next request.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:resilience"
+      ],
+      "scopeSource": "source v3.8.55 tools/poolTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "Provider name (e.g. 'pollinations')"
+          }
+        },
+        "required": [
+          "provider"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_pool_warm",
+      "description": "Warms session pool to specified session count (1–50). Sessions beyond current count are created with fresh browser fingerprints.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:resilience"
+      ],
+      "scopeSource": "source v3.8.55 tools/poolTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "Provider name (e.g. 'pollinations')"
+          },
+          "count": {
+            "default": 6,
+            "description": "Target session count (1–50)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "provider"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_pool_health",
+      "description": "Returns aggregated web-session pool health: pool stats + circuit breaker state + per-session details + health status (healthy/degraded/down) + issues list.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:health"
+      ],
+      "scopeSource": "source v3.8.55 tools/poolTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "provider": {
+            "description": "Provider name (e.g. 'pollinations'). Omit to list all pools",
+            "type": "string"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "omniroute_browser_pool_status",
+      "description": "Returns stealth browser pool's live status (enabled, active contexts, browser running, stealth available, idle age) plus cumulative lifecycle telemetry: browser launches/failures, context create/reuse/evict/release counts, context-create failures, and shutdowns with last reason.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:health"
+      ],
+      "scopeSource": "source v3.8.55 tools/poolTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "gamification_leaderboard",
+      "description": "Get leaderboard rankings for a scope (global, weekly, monthly, tokens_shared).",
+      "annotations": null,
+      "requiredScopes": [
+        "read:gamification"
+      ],
+      "scopeSource": "source v3.8.55 tools/gamificationTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "scope": {
+            "default": "global",
+            "type": "string",
+            "enum": [
+              "global",
+              "weekly",
+              "monthly",
+              "tokens_shared"
+            ]
+          },
+          "limit": {
+            "default": 50,
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "gamification_rank",
+      "description": "Get rank for an API key in leaderboard scope.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:gamification"
+      ],
+      "scopeSource": "source v3.8.55 tools/gamificationTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          },
+          "scope": {
+            "default": "global",
+            "type": "string",
+            "enum": [
+              "global",
+              "weekly",
+              "monthly",
+              "tokens_shared"
+            ]
+          }
+        },
+        "required": [
+          "apiKeyId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "gamification_profile",
+      "description": "Get XP, level, and badges for an API key.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:gamification"
+      ],
+      "scopeSource": "source v3.8.55 tools/gamificationTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "apiKeyId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "gamification_badges",
+      "description": "List all badge definitions or earned badges for an API key.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:gamification"
+      ],
+      "scopeSource": "source v3.8.55 tools/gamificationTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "gamification_transfer",
+      "description": "Transfer tokens between API keys.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:gamification"
+      ],
+      "scopeSource": "source v3.8.55 tools/gamificationTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "fromApiKeyId": {
+            "type": "string"
+          },
+          "toApiKeyId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromApiKeyId",
+          "toApiKeyId",
+          "amount"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "gamification_invite",
+      "description": "Create invite token for server connection.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:gamification"
+      ],
+      "scopeSource": "source v3.8.55 tools/gamificationTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "apiKeyId": {
+            "type": "string"
+          },
+          "serverUrl": {
+            "type": "string"
+          },
+          "maxUses": {
+            "default": 1,
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "apiKeyId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "gamification_servers",
+      "description": "List connected community servers.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:gamification"
+      ],
+      "scopeSource": "source v3.8.55 tools/gamificationTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "gamification_anomalies",
+      "description": "Get flagged anomalous XP activity (admin only).",
+      "annotations": null,
+      "requiredScopes": [
+        "read:gamification"
+      ],
+      "scopeSource": "source v3.8.55 tools/gamificationTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "notion_search",
+      "description": "Search pages and databases in Notion by text query. Returns matching page titles, IDs, and URL.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:notion"
+      ],
+      "scopeSource": "source v3.8.55 tools/notionTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Search query text"
+          },
+          "pageSize": {
+            "default": 20,
+            "description": "Results per page (max 100)",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "startCursor": {
+            "description": "Pagination cursor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "notion_get_page",
+      "description": "Get content and metadata of a Notion page by its ID.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:notion"
+      ],
+      "scopeSource": "source v3.8.55 tools/notionTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Notion page ID (32-char hex or UUID)"
+          }
+        },
+        "required": [
+          "pageId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "notion_list_block_children",
+      "description": "List all block children of a Notion block or page. Returns block tree structure.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:notion"
+      ],
+      "scopeSource": "source v3.8.55 tools/notionTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "blockId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Block ID to fetch children from"
+          },
+          "pageSize": {
+            "default": 50,
+            "description": "Blocks per page (max 100)",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "startCursor": {
+            "description": "Pagination cursor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blockId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "notion_query_database",
+      "description": "Query a Notion database with optional filters and sorts. Returns matching entries.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:notion"
+      ],
+      "scopeSource": "source v3.8.55 tools/notionTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "databaseId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Notion database ID (32-char hex or UUID)"
+          },
+          "filter": {
+            "description": "Optional filter object (Notion API filter format)"
+          },
+          "sorts": {
+            "description": "Optional sort array (Notion API sort format)",
+            "type": "array",
+            "items": {}
+          },
+          "pageSize": {
+            "default": 50,
+            "description": "Results per page (max 100)",
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "startCursor": {
+            "description": "Pagination cursor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "databaseId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "notion_get_database",
+      "description": "Get metadata and schema of a Notion database by its ID.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:notion"
+      ],
+      "scopeSource": "source v3.8.55 tools/notionTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "databaseId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Notion database ID (32-char hex or UUID)"
+          }
+        },
+        "required": [
+          "databaseId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "notion_append_blocks",
+      "description": "Append block children to existing Notion block or page. Maximum 100 blocks per request.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:notion"
+      ],
+      "scopeSource": "source v3.8.55 tools/notionTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "blockId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Target block or page ID to append to"
+          },
+          "children": {
+            "type": "array",
+            "items": {},
+            "description": "Array of block objects to append"
+          },
+          "after": {
+            "description": "Block ID to append after (position parameter)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blockId",
+          "children"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "local_corpus_status",
+      "description": "Show whether read-only local corpus is configured and summarize its in-memory index without exposing absolute root path.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:local-corpus"
+      ],
+      "scopeSource": "source v3.8.55 tools/localCorpusTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "local_corpus_search",
+      "description": "Search text files under explicitly configured local corpus root. Index refreshes incrementally and returns relative paths with line-scoped snippets.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:local-corpus"
+      ],
+      "scopeSource": "source v3.8.55 tools/localCorpusTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Text to search for"
+          },
+          "limit": {
+            "default": 10,
+            "description": "Maximum results",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "refresh": {
+            "default": false,
+            "description": "Force an incremental rescan before searching",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "local_corpus_read",
+      "description": "Read bounded line range from permitted text file under configured local corpus root. Absolute paths and path traversal are rejected.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:local-corpus"
+      ],
+      "scopeSource": "source v3.8.55 tools/localCorpusTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "relativePath": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "Path relative to the corpus root"
+          },
+          "startLine": {
+            "description": "First line to return (1-based)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "endLine": {
+            "description": "Last line to return (inclusive)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "relativePath"
+        ],
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_check_status",
+      "description": "Check whether the Obsidian Local REST API is reachable and authenticated. Returns connection status.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_search_simple",
+      "description": "Search note content in Obsidian vault by text query. Returns matching snippets with file paths.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Search query text"
+          },
+          "contextLength": {
+            "default": 100,
+            "description": "Characters of context around each match",
+            "type": "number",
+            "minimum": 20,
+            "maximum": 500
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_search_structured",
+      "description": "Search Obsidian vault using a JSON Logic expression for complex queries (and, or, regex, path filters, etc.).",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "jsonLogic": {
+            "description": "JSON Logic expression for the search query"
+          }
+        },
+        "required": [
+          "jsonLogic"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_read_note",
+      "description": "Read full content of note in the Obsidian vault by its vault-relative path. Optionally target specific heading or block.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Vault-relative path (e.g., 'notes/my-note.md')"
+          },
+          "targetType": {
+            "description": "Scope the read to a specific type of target",
+            "type": "string",
+            "enum": [
+              "heading",
+              "block",
+              "frontmatter"
+            ]
+          },
+          "target": {
+            "description": "Target identifier: heading text, block index (e.g., '^block-id'), or 'frontmatter'",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_list_vault",
+      "description": "List files and directories in the Obsidian vault. Returns tree of file/folder entries.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "default": "",
+            "description": "Vault-relative directory path to list (empty for root)",
+            "type": "string"
+          }
+        }
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_get_document_map",
+      "description": "Get document structure of note as map of headings and their line numbers.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Vault-relative path to the note"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_get_note_metadata",
+      "description": "Get metadata (frontmatter, tags, links, char/word count) for note without reading its full content.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Vault-relative path to the note"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_get_active_file",
+      "description": "Get path and content of active file in Obsidian.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_get_periodic_note",
+      "description": "Get daily, weekly, or monthly periodic note for given date (or today if no date specified).",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "weekly",
+              "monthly"
+            ],
+            "description": "Period type"
+          },
+          "year": {
+            "description": "Year (required if month/day provided)",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "month": {
+            "description": "Month",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "day": {
+            "description": "Day",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 31
+          }
+        },
+        "required": [
+          "period"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_get_tags",
+      "description": "List all tags used across the Obsidian vault with their frequencies.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_list_commands",
+      "description": "List all available Obsidian commands with their IDs and names. Use IDs with obsidian_execute_command.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_write_note",
+      "description": "Create or overwrite note in the Obsidian vault with given markdown content.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Vault-relative path to write to (e.g., 'notes/new-note.md')"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Full markdown content to write"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_append_note",
+      "description": "Append content to existing note. Optionally append to specific heading or block.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Vault-relative path to the note"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Markdown content to append"
+          },
+          "targetType": {
+            "description": "Target type to append to",
+            "type": "string",
+            "enum": [
+              "heading",
+              "block",
+              "frontmatter"
+            ]
+          },
+          "target": {
+            "description": "Target identifier (heading text, block index, or 'frontmatter')",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_patch_note",
+      "description": "Surgically patch note — append, prepend, or replace content at specific heading, block, or frontmatter field.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Vault-relative path to the note"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "append",
+              "prepend",
+              "replace"
+            ],
+            "description": "Patch operation"
+          },
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "heading",
+              "block",
+              "frontmatter"
+            ],
+            "description": "Target type"
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Target identifier: heading text, block ID, or frontmatter key"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Content to apply with the patch operation"
+          },
+          "createTargetIfMissing": {
+            "default": false,
+            "description": "Create the target heading/block if it does not exist",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path",
+          "operation",
+          "targetType",
+          "target",
+          "content"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_delete_note",
+      "description": "Permanently delete note from the Obsidian vault.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Vault-relative path to the note to delete"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_move_note",
+      "description": "Move or rename note within the Obsidian vault.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Current vault-relative path"
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "description": "New vault-relative path (can include new parent directory)"
+          }
+        },
+        "required": [
+          "path",
+          "destination"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_execute_command",
+      "description": "Execute an Obsidian command by its command ID. Use obsidian_list_commands to discover available command IDs.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "commandId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Obsidian command ID (e.g., 'editor:insert-link')"
+          }
+        },
+        "required": [
+          "commandId"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_open_file",
+      "description": "Open file in Obsidian. If file exists it opens in editor; if not, it creates new file.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Vault-relative path to the file to open"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_sync_status",
+      "description": "Get the OmniRoute sync plugin status: whether server is running, vault name, port, uptime, and last sync results. Requires sync auth token to be configured in OmniRoute settings.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_sync_trigger",
+      "description": "Trigger immediate bidirectional sync between desktop and mobile Obsidian vaults. Returns sync result (files pulled, pushed, deleted, conflicts). Requires sync auth token to be configured in OmniRoute settings.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_sync_conflicts",
+      "description": "List unresolved sync conflicts. Each conflict shows file path, conflict file path, and when it was detected. Requires sync auth token to be configured in OmniRoute settings.",
+      "annotations": null,
+      "requiredScopes": [
+        "read:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": true,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "obsidian_sync_resolve_conflict",
+      "description": "Resolve sync conflict by choosing which version to keep. Use 'local' for mobile version, 'remote' for desktop version, or 'keep-both' to preserve both. Requires sync auth token to be configured in OmniRoute settings.",
+      "annotations": null,
+      "requiredScopes": [
+        "write:obsidian"
+      ],
+      "scopeSource": "source v3.8.55 tools/obsidianTools.ts",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Vault-relative path of the conflicting file (without .conflict- suffix)"
+          },
+          "resolution": {
+            "type": "string",
+            "enum": [
+              "local",
+              "remote",
+              "keep-both"
+            ],
+            "description": "Which version to keep: local (mobile), remote (desktop), or keep-both"
+          }
+        },
+        "required": [
+          "path",
+          "resolution"
+        ]
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_second-brain",
+      "description": "Installed from skills.sh (coreyhaines31/makerskills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_andrej-karpathy-skill",
+      "description": "Installed from skills.sh (duolahypercho/andrej-karpathy-skills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_azure-enterprise-infra-planner",
+      "description": "Installed from skills.sh (microsoft/azure-skills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_azure-quotas",
+      "description": "Installed from skills.sh (microsoft/azure-skills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_azure-compliance",
+      "description": "Installed from skills.sh (microsoft/azure-skills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_azure-diagnostics",
+      "description": "Installed from skills.sh (microsoft/azure-skills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_azure-reliability",
+      "description": "Installed from skills.sh (microsoft/azure-skills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_find-skills",
+      "description": "Installed from skills.sh (vercel-labs/skills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_IT_Service_Manager",
+      "description": "Installed from skills.sh (53able/agency-agents)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_itil-expert",
+      "description": "Installed from skills.sh (sickn33/agentic-awesome-skills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_modern-web-guidance",
+      "description": "Installed from skills.sh (googlechrome/modern-web-guidance)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_premium-frontend-ui",
+      "description": "Installed from skills.sh (github/awesome-copilot)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_frontend-design-direction",
+      "description": "Installed from skills.sh (affaan-m/ecc)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_cloudflare",
+      "description": "Installed from skills.sh (cloudflare/skills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_workers-best-practices",
+      "description": "Installed from skills.sh (cloudflare/skills)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "skill_security-audit",
+      "description": "Installed from skills.sh (cloudflare/security-audit-skill)",
+      "annotations": null,
+      "requiredScopes": [
+        "execute:skills"
+      ],
+      "scopeSource": "source v3.8.55 server.ts (dynamic skill tools)",
+      "callableByScope": false,
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": {}
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ]
+}

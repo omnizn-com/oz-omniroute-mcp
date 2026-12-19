@@ -1,0 +1,30 @@
+{
+  "name": "oz-omniroute",
+  "private": true,
+  "version": "0.3.0",
+  "description": "OZ OmniRoute MCP Client by OmniZen Apps: connects AI agents to an OmniRoute server (LLM proxy with model fallback, MCP gateway tools, usage skills). Unofficial; not affiliated with the OmniRoute project.",
+  "author": "OmniZen Apps (https://apps.omnizn.com)",
+  "license": "MIT",
+  "homepage": "https://github.com/omnizn-com/oz-omniroute-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omnizn-com/oz-omniroute-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/omnizn-com/oz-omniroute-mcp/issues"
+  },
+  "workspaces": [
+    "packages/*",
+    "test/mock-server"
+  ],
+  "scripts": {
+    "build": "npm run build -w oz-omniroute-mcp",
+    "test": "npm test -w oz-omniroute-mcp && npm test -w omniroute-mock-server && node --test plugins/*/test/*.test.mjs plugins/test/*.test.mjs scripts/test/*.test.mjs",
+    "build:plugins": "node scripts/build-plugins.mjs",
+    "notices": "node scripts/gen-notices.mjs",
+    "export:public": "node scripts/export-public.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

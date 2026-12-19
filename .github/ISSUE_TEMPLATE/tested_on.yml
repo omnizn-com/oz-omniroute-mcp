@@ -1,0 +1,81 @@
+name: Tested on
+description: Report how the plugin worked on your agent, whether it worked or not.
+title: "Tested on: <agent> <version>"
+labels: ["tested-on"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. Results feed docs/TESTED-VERSIONS.md. Remove keys, server addresses and personal paths before you post.
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - Claude Code
+        - Claude Cowork
+        - Claude Desktop extension
+        - Antigravity desktop
+        - Antigravity CLI (agy)
+        - OpenAI Codex
+        - OpenCode
+        - Hermes Agent
+        - Other Agent Plugins 1.0 client
+    validations:
+      required: true
+  - type: input
+    id: agent_version
+    attributes:
+      label: Agent version
+      placeholder: "e.g. OpenCode 2.6.1"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: "e.g. macOS 15.2"
+    validations:
+      required: true
+  - type: input
+    id: omniroute_version
+    attributes:
+      label: OmniRoute version
+      placeholder: "e.g. 3.8.55"
+    validations:
+      required: true
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Plugin version
+      placeholder: "e.g. 0.3.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Works
+        - Works with problems
+        - Does not work
+    validations:
+      required: true
+  - type: checkboxes
+    id: checked
+    attributes:
+      label: What you tried
+      options:
+        - label: Install
+        - label: Settings dialog or setup
+        - label: "`doctor` passes"
+        - label: "`oz_models`"
+        - label: "`oz_chat`"
+        - label: An OmniRoute MCP tool
+        - label: "`oz_skill_list` or `oz_skill_read`"
+        - label: The usage skill loads
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Problems, workarounds, or steps that differed from the install guide.

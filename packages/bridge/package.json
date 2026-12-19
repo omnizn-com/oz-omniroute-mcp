@@ -1,0 +1,46 @@
+{
+  "name": "oz-omniroute-mcp",
+  "version": "0.3.0",
+  "description": "Stdio MCP bridge and CLI of OZ OmniRoute MCP Client by OmniZen Apps: chat with model fallback through an OpenAI-compatible proxy, OmniRoute MCP tools with tool profiles, and session recovery.",
+  "author": "OmniZen Apps (https://apps.omnizn.com)",
+  "license": "MIT",
+  "homepage": "https://github.com/omnizn-com/oz-omniroute-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/omnizn-com/oz-omniroute-mcp.git",
+    "directory": "packages/bridge"
+  },
+  "bugs": {
+    "url": "https://github.com/omnizn-com/oz-omniroute-mcp/issues"
+  },
+  "type": "module",
+  "bin": {
+    "oz-omniroute-mcp": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "bundle"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/cli.js',0o755)\"",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "gen:tool-classes": "npm run build && node scripts/gen-tool-classes.mjs",
+    "bundle": "node scripts/bundle.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "vite": "^8.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,8 @@
+# Paths that scripts/export-public.mjs never copies, in addition to internal/.
+# Same simple syntax as .gitignore: "dir/" is a folder, "*" matches within one path part, "**" matches anything.
+internal/
+.sync/
+.private-patterns.txt
+*.bak-*
+*.tmp
+*.log

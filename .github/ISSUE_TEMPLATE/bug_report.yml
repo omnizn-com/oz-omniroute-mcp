@@ -1,0 +1,72 @@
+name: Bug report
+description: Something does not work as the docs say.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. Remove keys, server addresses and personal paths before you post.
+        Security problems go through private reporting instead: see SECURITY.md.
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      options:
+        - Claude Code
+        - Claude Cowork
+        - Claude Desktop extension
+        - Antigravity desktop
+        - Antigravity CLI (agy)
+        - OpenAI Codex
+        - OpenCode
+        - Hermes Agent
+        - Other Agent Plugins 1.0 client
+        - Bridge used directly
+    validations:
+      required: true
+  - type: input
+    id: agent_version
+    attributes:
+      label: Agent version
+      placeholder: "e.g. Claude Code 2.1.353"
+    validations:
+      required: true
+  - type: input
+    id: plugin_version
+    attributes:
+      label: Plugin version
+      description: Run the bridge with `version`.
+      placeholder: "e.g. 0.3.0"
+    validations:
+      required: true
+  - type: input
+    id: omniroute_version
+    attributes:
+      label: OmniRoute version
+      placeholder: "e.g. 3.8.55"
+  - type: input
+    id: os
+    attributes:
+      label: Operating system and Node.js version
+      placeholder: "e.g. Windows 11, Node.js 22.12"
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened
+      description: The steps you took, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: doctor output
+      description: Run `node <plugin folder>/server/oz-omniroute-mcp.mjs doctor` and paste the output. It does not print keys.
+      render: text
+  - type: textarea
+    id: logs
+    attributes:
+      label: Agent or bridge logs
+      description: Optional. Remove addresses and paths first.
+      render: text

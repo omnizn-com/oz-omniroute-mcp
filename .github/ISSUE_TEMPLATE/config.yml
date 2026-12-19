@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/omnizn-com/oz-omniroute-mcp/discussions
+    about: Ask how to set something up, or discuss an idea before filing it.
+  - name: Security problem
+    url: https://github.com/omnizn-com/oz-omniroute-mcp/security/advisories/new
+    about: Report a vulnerability privately.
+  - name: OmniRoute server problems
+    url: https://github.com/cheaper-inference/OmniRoute/issues
+    about: Problems in OmniRoute itself belong to the OmniRoute project.

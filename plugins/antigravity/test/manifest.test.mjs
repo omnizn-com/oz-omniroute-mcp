@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildManifests, PLUGIN_JSON_KEYS } from "../build.mjs";
+import { BRAND } from "../../brand.mjs";
+
+const { plugin, mcp } = buildManifests("0.2.0");
+const server = mcp.mcpServers[BRAND.serverKey];
+
+test("plugin.json uses only verified closed-schema keys", () => {
+  for (const k of Object.keys(plugin)) assert.ok(PLUGIN_JSON_KEYS.includes(k), `unknown key ${k}`);
+  assert.match(plugin.name, /^[a-z][a-z0-9-]*$/);
+  assert.equal(plugin.name, BRAND.slug);
+  assert.equal(plugin.version, "0.2.0");
+  assert.deepEqual(plugin.author, BRAND.author);
+  assert.equal(plugin.repository, BRAND.repository);
+  assert.equal(plugin.homepage, BRAND.homepage);
+  assert.match(plugin.author.url, /^https:\/\//);
+});
+
+test("mcp_config.json: stdio bridge, ${} env, variables match env refs", () => {
+  assert.equal(server.command, "node");
+  assert.deepEqual(server.args, [`\${PLUGIN_ROOT}/server/${BRAND.bundleFile}`, "serve"]);
+  const refs = Object.values(server.env).map((v) => v.match(/^\$\{([A-Z_]+)\}$/)?.[1]);
+  assert.ok(refs.every(Boolean));
+  assert.deepEqual([...refs].sort(), server.variables.map((v) => v.name).sort());
+  for (const v of server.variables) {
+    assert.ok(v.name && v.title && v.description);
+    for (const k of Object.keys(v)) assert.ok(["name", "title", "description", "link"].includes(k));
+  }
+});
+
+test("variables: address, then API key, separate MCP key, management key, in that order", () => {
+  assert.deepEqual(
+    server.variables.map((v) => v.name),
+    ["BASE_URL", "API_KEY", "MCP_KEY", "MANAGE_KEY"].map((x) => BRAND.env[x]),
+  );
+  assert.deepEqual(server.variables.slice(1).map((v) => v.title), ["API key", "Separate MCP key (optional)", "Management key (optional)"]);
+  assert.match(server.variables[1].description, /mcp:connect/);
+  assert.match(server.variables[1].description, /not use a manage key/);
+  assert.match(server.variables[2].description, /reuse the API key/);
+  assert.match(server.variables[3].description, /never used for write tools/i);
+});
+
+test("no secrets or URLs hard-coded", () => {
+  assert.doesNotMatch(JSON.stringify(server.env), /(sk-|http:\/\/)/);
+});
