@@ -1,6 +1,6 @@
 # OpenAI Codex (CLI, desktop app, IDE extension)
 
-Download: the `oz-omniroute-codex` folder. Needs Node.js 20 or later.
+Download `oz-omniroute-codex-<version>.zip` and unzip it. You get the folder `oz-omniroute-codex`. Needs Node.js 20 or later.
 
 ## Install with the installer
 

@@ -1,11 +1,11 @@
 # Claude Desktop (extension)
 
-Download: `oz-omniroute.mcpb`, a Claude Desktop extension file. The `oz-omniroute-claude-desktop` folder holds the same files unpacked.
+Download: `oz-omniroute-<version>.mcpb`, a Claude Desktop extension file. `oz-omniroute-claude-desktop-<version>.zip` holds the same files unpacked.
 
 ## Install
 
 1. Open Claude Desktop **Settings**, then **Extensions** (in newer versions **Desktop app**, **Extensions**, **Manage**).
-2. Choose **Advanced settings**, then **Install Extension**, and pick `oz-omniroute.mcpb`. Dragging the file onto the Extensions page also works. The extension's name ends with its version, so you can see which one is installed.
+2. Choose **Advanced settings**, then **Install Extension**, and pick the `.mcpb` file. Dragging the file onto the Extensions page also works. The extension's name ends with its version, so you can see which one is installed.
 3. Fill in the settings dialog: server address, API key, separate MCP key (optional), management key (optional), provider plans (optional), and optional URL overrides, transport mode, tool profile and models. Leave an optional field blank to use its default. Which key to use: [API keys](../API-KEYS.md).
 4. Enable the extension.
 

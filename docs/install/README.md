@@ -1,17 +1,17 @@
 # Install guides
 
-Each agent gets its own folder (or file) from the [Releases page](https://github.com/omnizn-com/oz-omniroute-mcp/releases), or from `dist/plugins/` after you build from source (`npm ci`, then `npm run build:plugins`; see [Contributing](../../CONTRIBUTING.md)).
+Download the file for your agent from the [Releases page](https://github.com/omnizn-com/oz-omniroute-mcp/releases). `<version>` stands for the release number, for example `0.3.3`. Unzip a `.zip` first: it holds one folder with the same name without the version, and the guides use that folder. You can also build the folders yourself into `dist/plugins/` (`npm ci`, then `npm run build:plugins`; see [Contributing](../../CONTRIBUTING.md)).
 
 | Agent | Guide | Download | How settings are entered |
 |---|---|---|---|
-| Claude Code | [claude-code.md](claude-code.md) | `oz-omniroute-claude-code` | Claude Code asks when you enable the plugin |
-| Claude Cowork | [claude-code.md#cowork](claude-code.md#cowork) | `oz-omniroute-claude-code` | Run `setup` once |
-| Claude Desktop | [claude-desktop.md](claude-desktop.md) | `oz-omniroute.mcpb` | Settings dialog |
-| Antigravity and `agy` | [antigravity.md](antigravity.md) | `oz-omniroute-antigravity` | Setup dialog |
-| OpenAI Codex | [codex.md](codex.md) | `oz-omniroute-codex` | Run `setup` once |
-| OpenCode | [opencode.md](opencode.md) | `oz-omniroute-opencode` | Run `setup` once, or environment variables |
-| Hermes Agent | [hermes.md](hermes.md) | `oz-omniroute-hermes` | Run `setup` once, or `~/.hermes/.env` |
-| Other Agent Plugins 1.0 clients | [agent-plugin.md](agent-plugin.md) | `oz-omniroute-agent-plugin` | Run `setup` once |
+| Claude Code | [claude-code.md](claude-code.md) | `oz-omniroute-claude-code-<version>.zip` | Claude Code asks when you enable the plugin |
+| Claude Cowork | [claude-code.md#cowork](claude-code.md#cowork) | `oz-omniroute-claude-code-<version>.zip` | Run `setup` once |
+| Claude Desktop | [claude-desktop.md](claude-desktop.md) | `oz-omniroute-<version>.mcpb` | Settings dialog |
+| Antigravity and `agy` | [antigravity.md](antigravity.md) | `oz-omniroute-antigravity-<version>.zip` | Setup dialog |
+| OpenAI Codex | [codex.md](codex.md) | `oz-omniroute-codex-<version>.zip` | Run `setup` once |
+| OpenCode | [opencode.md](opencode.md) | `oz-omniroute-opencode-<version>.zip` | Run `setup` once, or environment variables |
+| Hermes Agent | [hermes.md](hermes.md) | `oz-omniroute-hermes-<version>.zip` | Run `setup` once, or `~/.hermes/.env` |
+| Other Agent Plugins 1.0 clients | [agent-plugin.md](agent-plugin.md) | `oz-omniroute-agent-plugin-<version>.zip` | Run `setup` once |
 
 Check [Before you start](../../README.md#before-you-start) first: OmniRoute must have MCP turned on, and remote access allowed if the agent runs on another machine.
 

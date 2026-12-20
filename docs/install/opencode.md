@@ -1,6 +1,6 @@
 # OpenCode
 
-Download: the `oz-omniroute-opencode` folder. Needs Node.js 20 or later. Built for OpenCode V2 (2.6.x). V2 also reads V1 config files.
+Download `oz-omniroute-opencode-<version>.zip` and unzip it. You get the folder `oz-omniroute-opencode`. Needs Node.js 20 or later. Built for OpenCode V2 (2.6.x). V2 also reads V1 config files.
 
 ## Option A: installer
 

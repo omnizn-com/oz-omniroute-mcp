@@ -90,7 +90,7 @@ For agents without a settings dialog, run the same program with `setup` instead 
 | Claude Code | Tested: the self-test passed |
 | Claude Desktop extension | Tested: the self-test passed |
 | Antigravity CLI (`agy`) | Tested: the self-test passed |
-| Google Antigravity desktop app | Installed and connected; tool calls not tested yet |
+| Google Antigravity desktop app | Tool calls worked with 0.3.0; not tested with 0.3.3 yet |
 | Codex, OpenCode, Hermes | Not tested yet. Help wanted. |
 
 Exact versions are in [docs/TESTED-VERSIONS.md](docs/TESTED-VERSIONS.md). If you try the plugin on any agent, please [report the result](https://github.com/omnizn-com/oz-omniroute-mcp/issues/new?template=tested_on.yml), whether it worked or not.

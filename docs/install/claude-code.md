@@ -1,6 +1,6 @@
 # Claude Code and Cowork
 
-Download: the `oz-omniroute-claude-code` folder. It is a local plugin marketplace named `omnizen-apps` with two plugins:
+Download `oz-omniroute-claude-code-<version>.zip` and unzip it. You get the folder `oz-omniroute-claude-code`. It is a local plugin marketplace named `omnizen-apps` with two plugins:
 
 | Plugin | For | Settings |
 |---|---|---|

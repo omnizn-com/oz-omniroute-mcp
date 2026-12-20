@@ -1,6 +1,6 @@
 # Portable Agent Plugin (Agent Plugins 1.0 layout)
 
-Download: the `oz-omniroute-agent-plugin` folder. It works with clients that read the Agent Plugins 1.0 layout:
+Download `oz-omniroute-agent-plugin-<version>.zip` and unzip it. You get the folder `oz-omniroute-agent-plugin`. It works with clients that read the Agent Plugins 1.0 layout:
 
 ```
 plugin.json   mcp.json   skills/oz-omniroute-guide/   server/oz-omniroute-mcp.mjs

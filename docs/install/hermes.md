@@ -1,6 +1,6 @@
 # Hermes Agent
 
-Download: the `oz-omniroute-hermes` folder. Needs Node.js 20 or later.
+Download `oz-omniroute-hermes-<version>.zip` and unzip it. You get the folder `oz-omniroute-hermes`. Needs Node.js 20 or later.
 
 ## Install with the installer
 

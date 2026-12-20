@@ -20,9 +20,9 @@ Last updated: 2026-12-19.
 |---|---|---|---|
 | Claude Code CLI (terminal) | 2.1.353 | 0.3.3 | Tested. The self-test gave 7 passed, 0 failed. The `gateway-task-owner` subagent completed a task on an earlier build. |
 | Claude Desktop extension (`.mcpb`) | app 19.39161.4.0 | 0.3.3 | Tested. The self-test gave 7 passed, 0 failed. |
-| Claude desktop app, Code tab (Claude Code) | app 19.39161.4.0 | 0.3.0 | Connected; one chat call with a named model worked. Full check pending. |
-| Google Antigravity CLI (`agy`) | 1.6.1 | 0.3.1 | Tested. The self-test gave 7 passed, 0 failed. The setup dialog rejects empty fields; `-` works for optional fields. |
-| Google Antigravity desktop | 2.42.0 | development build after 0.3.0 | Connected, 72 tools listed in the plugin page. Tool calls through the desktop app pending. |
+| Claude desktop app, Code tab (Claude Code) | app 19.39161.4.0 | 0.3.0 | Connected, and chat with a named model worked. Not tested with 0.3.3 yet. |
+| Google Antigravity CLI (`agy`) | 1.6.1 | 0.3.3 | Tested. The self-test gave 7 passed, 0 failed. The setup dialog rejects empty fields; `-` works for optional fields. |
+| Google Antigravity desktop | 2.42.0 | 0.3.0 | Chat, the skill list, reading a skill and a management-only read worked. Version 0.3.3 is installed; tool calls with it are not tested yet. |
 | OpenAI Codex | | | Not tested. Help wanted. |
 | OpenCode | | | Not tested. Help wanted. |
 | Hermes Agent | | | Not tested. Help wanted. |
@@ -34,7 +34,7 @@ If you run the plugin on any agent, please report the result with the [Tested on
 
 ## Known limitations
 
-These points come from the agents' documentation, not from a test. Reports that confirm or correct them are welcome.
+Unless a point says otherwise, it comes from the agent's documentation, not from a test. Reports that confirm or correct them are welcome.
 
 - **Codex:** the `source` format of the local plugin marketplace file, and whether Codex passes environment variables to a server started by a plugin. The installer route does not depend on either.
 - **Codex:** whether Codex accepts `APPDATA` and `XDG_CONFIG_HOME` in `env_vars`. If not, remove them and run `setup`.
@@ -43,4 +43,4 @@ These points come from the agents' documentation, not from a test. Reports that 
 - **OpenCode:** whether V2 fills `{env:VAR}` in a server's `environment`. If it does not, the bridge sees the text as unset; run `setup` so it reads the config file.
 - **Hermes:** the plugin route has no documented local install command. The config folder on Windows (`%LOCALAPPDATA%\hermes`) and the handling of `cwd` are untested.
 - **Agent Plugins 1.0:** whether the layout accepts an object for `author` in `plugin.json`, and whether clients pass their environment to MCP servers.
-- **Antigravity:** its documentation does not say where the plugin settings dialog stores values. `agy` in print mode denies MCP tools unless an allow rule is set.
+- **Antigravity** (seen in the app, not in its documentation): the settings dialog stores its values, keys included, as plain text in `.gemini/config/config.json` in your home folder, and shows saved keys unmasked when it opens again. `agy` in print mode denies MCP tools unless an allow rule is set.

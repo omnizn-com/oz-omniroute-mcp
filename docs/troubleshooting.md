@@ -41,7 +41,7 @@ Your agent's [install guide](install/README.md) says where the plugin folder is.
 ## Agent-specific checks
 
 - **Claude Code:** `/mcp` shows whether `oz-omniroute` is connected. After a change, run `/reload-plugins`.
-- **Antigravity and `agy`:** type `/mcp` inside `agy`. (`agy mcp list` does not exist in `agy` 1.0.3.) In print mode `agy` cannot approve MCP tools; use it interactively.
+- **Antigravity and `agy`:** type `/mcp` inside `agy`. (`agy mcp list` leaves out servers that come from plugins.) In print mode `agy` cannot approve MCP tools; use it interactively or set an [allow rule](install/antigravity.md#check-it).
 - **Codex:** tool timeouts come from `tool_timeout_sec` in `config.toml` (the installer sets 130 seconds).
 - **Everything else:** set `OZ_LOG_LEVEL=debug` in the agent's environment. The bridge logs to stderr only, with keys masked.
 
