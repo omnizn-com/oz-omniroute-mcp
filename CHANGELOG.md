@@ -2,6 +2,14 @@
 
 Notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.4 - 2026-12-19 (alpha)
+
+### Fixed
+
+- Error messages name the setting to fix: a key that the server refused, a missing key, a missing server address, and an unknown model id.
+- When the server cannot be reached, the message shows the address that was tried and says to check it. It no longer suggests a faster model.
+- Commands in messages use the path of the installed program, so you can copy and run them.
+
 ## 0.3.3 - 2026-12-19 (alpha)
 
 The first published release, as an alpha: expect changes that break your setup before version 1.0. Versions 0.3.0 to 0.3.2 were test builds. This version holds the fixes from an external review of the code, security and documentation.

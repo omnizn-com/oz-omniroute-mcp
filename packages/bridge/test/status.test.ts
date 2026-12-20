@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { startMockServer, type MockServer } from "../../../test/mock-server/src/index.js";
 import { Bridge, buildInstructions } from "../src/server.js";
 import { loadConfig } from "../src/config.js";
-import { envName as E } from "../src/brand.js";
-import { STATUS_HINT } from "../src/status.js";
+import { BUNDLE_FILE, envName as E } from "../src/brand.js";
+import { STATUS_HINT, callStatusTool } from "../src/status.js";
 
 const text = (r: { content: unknown[] }) => (r.content as Array<{ text?: string }>).map((c) => c.text ?? "").join("\n");
 
@@ -61,6 +61,31 @@ describe("oz_status (mock OmniRoute server)", () => {
     const models = await b.callTool("oz_models", {});
     expect(models.isError).toBe(true);
     expect(text(models)).toContain(STATUS_HINT);
+  });
+
+  it("plugin install: names the doctor command once, with the path of the installed program", async () => {
+    const m = await startMockServer();
+    const port = m.port;
+    await m.close();
+    const argv1 = process.argv[1];
+    process.argv[1] = `/plugins/oz/server/${BUNDLE_FILE}`;
+    try {
+      const b = bridgeFor(`http://127.0.0.1:${port}`, { [E("API_KEY")]: "mock-mcp-key" });
+      await b.listTools();
+      const t = text(await b.callTool("oz_status", {}));
+      expect(t).toContain(`run \`node "/plugins/oz/server/${BUNDLE_FILE}" doctor\` in a terminal`);
+      expect(t.match(/ doctor`/g)).toHaveLength(1);
+    } finally {
+      process.argv[1] = argv1!;
+    }
+  });
+
+  it("server that never answers: says to check the address, not to pick a faster model", async () => {
+    const loaded = loadConfig({ env: { [E("BASE_URL")]: "http://127.0.0.1:9", [E("API_KEY")]: "mock-mcp-key" }, configPath: "/none", readFile: () => undefined });
+    const hang = (_u: unknown, init?: RequestInit) => new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)));
+    const t = text(await callStatusTool({ loaded, upstream: undefined, isVisible: () => true, profile: "read", fetch: hang as typeof fetch, timeoutMs: 50 }, {}));
+    expect(t).toMatch(/\/v1\/models: FAILED[^\n]*\n\s+The server did not answer in time\. Check the address/);
+    expect(t).not.toMatch(/faster model/);
   });
 
   it("MCP disabled on the server: proxy OK, MCP failed with the enable steps", async () => {

@@ -25,9 +25,9 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { BRIDGE_TOOLS, PROXY_TOOLS, globToRegExp, hasUntrustedOutput, hiddenReason, lookupTool, makeToolFilter, usesManageKey, type ToolClass, type ToolFilter } from "./classify.js";
-import { BRIDGE_NAME, CHAT_TOOL_NAME, DISPLAY_NAME_VERSION, MODELS_TOOL_NAME, SKILL_NAME, STATUS_TOOL_NAME, envName } from "./brand.js";
+import { BRIDGE_NAME, CHAT_TOOL_NAME, DISPLAY_NAME_VERSION, MODELS_TOOL_NAME, SKILL_NAME, STATUS_TOOL_NAME, cliCommand, envName } from "./brand.js";
 import type { LoadedConfig } from "./config.js";
-import { PROVIDER_REJECTED_FIX, annotateToolResult, explainError, messageOf, providerRejected, resultText } from "./errors.js";
+import { PROVIDER_REJECTED_FIX, annotateToolResult, explainError, messageOf, providerRejected, resultText, statusOf } from "./errors.js";
 import { capResult, cutNotice, fenceId, fenceResult, redactResult, replyNotice, untrustedNotice } from "./fence.js";
 import { log, redact, registerSecret, setLogLevel } from "./log.js";
 import { isInsecureRemote } from "./urls.js";
@@ -418,10 +418,15 @@ export class Bridge {
     return tools;
   }
 
+  /** A 401 when no key was sent: the fix is to enter one, not to check it. */
+  private noApiKeyText(): string {
+    return `No API key is set, and the server requires one. Enter it in the plugin settings ("API key", ${envName("API_KEY")}), then restart the app or start a new session: a running session keeps its old settings.`;
+  }
+
   private noUpstreamText(): string {
     return this.loaded.endpoints
       ? `MCP tools are off because no key is set. Set the API key (${envName("API_KEY")}; it is used for MCP too) or a separate MCP key (${envName("MCP_KEY")}), with the mcp:connect scope, and restart.`
-      : `The server address is not configured (${this.loaded.endpointError ?? `${envName("BASE_URL")} is empty`}). Run \`${BRIDGE_NAME} setup\`.`;
+      : `The server address is not configured (${this.loaded.endpointError ?? `${envName("BASE_URL")} is empty`}). Enter it in the plugin settings ("Server address"), or run \`${cliCommand("setup")}\`, then restart.`;
   }
 
   /** Connect and load the catalog; returns an error text when skills cannot be served. */
@@ -557,7 +562,7 @@ export class Bridge {
       return callWorklog(this.files, args);
     }
     if (PROXY_TOOLS.has(name)) {
-      if (!this.hasProxy) return errorResult(`The proxy URL is not configured. Set ${envName("BASE_URL")} (or ${envName("PROXY_URL")}) and restart. ${STATUS_HINT}`);
+      if (!this.hasProxy) return errorResult(`The proxy URL is not configured. Enter the server address in the plugin settings ("Server address", ${envName("BASE_URL")}), or run \`${cliCommand("setup")}\`, then restart. ${STATUS_HINT}`);
       if (!this.bridgeToolVisible(name)) return errorResult(`Tool "${name}" is blocked by ${envName("TOOL_DENY")} or the "none" profile.`);
       return withStatusHint(await (name === CHAT_TOOL_NAME ? this.chat(args) : this.models(args)));
     }
@@ -649,7 +654,8 @@ export class Bridge {
     const refused = outcome.attempts.filter((x) => x.status === 401);
     if (refused.length && refused.every((x) => noProviderAccount(x.detail))) return errorResult(`${text}\n${NO_ACCOUNT_FIX} Copy a model id from ${MODELS_TOOL_NAME}.`);
     if (refused.length) {
-      return errorResult(`${text}\nThe proxy rejected the key: check the API key (${envName("API_KEY")}) and run \`${BRIDGE_NAME} doctor\`.`);
+      if (!c.apiKey) return errorResult(`${text}\n${this.noApiKeyText()}`);
+      return errorResult(`${text}\nThe proxy rejected the key: check the API key (${envName("API_KEY")}) and run \`${cliCommand("doctor")}\`.`);
     }
     if (outcome.attempts.length && outcome.attempts.every(providerRejected)) return errorResult(`${text}\n${PROVIDER_REJECTED_FIX}`);
     return this.limitResult(CHAT_TOOL_NAME, errorResult(text), false);
@@ -667,6 +673,7 @@ export class Bridge {
       });
       return { content: [{ type: "text", text: formatModels(all, parsed.data.filter, parsed.data.limit) }] };
     } catch (err) {
+      if (!this.loaded.config.apiKey && statusOf(err) === 401) return errorResult(`Tool "${MODELS_TOOL_NAME}" failed (HTTP 401). ${this.noApiKeyText()}`);
       return errorResult(explainError(err, { tool: MODELS_TOOL_NAME, omniroute: this.upstream?.omniroute ?? false, keyKind: "proxy" }));
     }
   }
@@ -748,7 +755,7 @@ export async function serve(loaded: LoadedConfig): Promise<void> {
   registerSecret(c.mcpKey);
   registerSecret(c.manageKey);
   for (const w of loaded.warnings) log.warn(w);
-  if (!loaded.endpoints) log.error(`no server address: ${loaded.endpointError}. Run \`${BRIDGE_NAME} setup\`.`);
+  if (!loaded.endpoints) log.error(`no server address: ${loaded.endpointError}. Enter it in the plugin settings, or run \`${cliCommand("setup")}\`.`);
   else {
     const e = loaded.endpoints;
     const insecure = [...new Set([e.proxyUrl, e.mcpStreamUrl, e.mcpSseUrl].filter(isInsecureRemote).map((u) => new URL(u).host))];

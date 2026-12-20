@@ -4,7 +4,7 @@
  * OmniRoute-specific hints are only given when the server is known to be OmniRoute.
  */
 import { NEEDS_MANAGE_KEY, lookupTool } from "./classify.js";
-import { BRIDGE_NAME, HELP_URL, envName } from "./brand.js";
+import { BRIDGE_NAME, HELP_URL, cliCommand, envName } from "./brand.js";
 
 /** An HTTP failure with status and body text, raised by the bridge's own fetches. */
 export class HttpError extends Error {
@@ -41,22 +41,30 @@ export function statusOf(err: unknown): number | undefined {
 export function messageOf(err: unknown): string {
   if (err instanceof Error) {
     const cause = (err as { cause?: unknown }).cause;
-    const c = cause instanceof Error ? ` (${(cause as { code?: string }).code ?? cause.message})` : "";
-    return err.message + c;
+    if (!(cause instanceof Error)) return err.message;
+    // Keep the cause's own text: for a failed connection it names the address that was tried.
+    const code = (cause as { code?: string }).code;
+    const detail = !code ? cause.message : cause.message.includes(code) ? cause.message : [code, cause.message].filter(Boolean).join(": ");
+    return `${err.message} (${detail})`;
   }
   return String(err);
 }
 
+/** The TCP connection itself timed out: the server is unreachable, not slow. */
+function isConnectTimeout(err: unknown): boolean {
+  return /UND_ERR_CONNECT_TIMEOUT|ETIMEDOUT|Connect Timeout Error/i.test(messageOf(err));
+}
+
 export function isTimeout(err: unknown): boolean {
   const e = err as { code?: unknown; name?: string } | undefined;
-  if (!e) return false;
+  if (!e || isConnectTimeout(err)) return false;
   if (e.name === "TimeoutError" || e.name === "AbortError") return true;
   if (e.code === -32001) return true; // SDK ErrorCode.RequestTimeout
   return /timed? ?out/i.test(messageOf(err));
 }
 
 export function isNetworkError(err: unknown): boolean {
-  return /ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|ENETUNREACH|ECONNRESET|EAI_AGAIN|fetch failed|socket hang up/i.test(messageOf(err));
+  return isConnectTimeout(err) || /ECONNREFUSED|ENOTFOUND|EHOSTUNREACH|ENETUNREACH|ECONNRESET|EAI_AGAIN|fetch failed|socket hang up/i.test(messageOf(err));
 }
 
 /** Name of the active transport in OmniRoute's 400 answer: `MCP transport is set to "sse", not "streamable-http"` gives "sse". */
@@ -76,6 +84,14 @@ const MANAGE_HINT = (tool: string | undefined, ctx: ExplainContext) => {
       `${what} was sent with the management key, and the server did not accept it as a management key. ` +
       `Check ${envName("MANAGE_KEY")} (the plugin's "Management key (optional)" setting): it must be a key with the "manage" scope. ` +
       `Leave it blank if you do not need these tools: ${[...NEEDS_MANAGE_KEY].join(", ")}, or the details in omniroute_get_health.`
+    );
+  }
+  // No tool: the MCP connection itself was refused, so the key is wrong or lacks mcp:connect.
+  if (!tool) {
+    return (
+      `The server did not accept the key for MCP. Check the API key in the plugin settings (${envName("API_KEY")}), or the separate MCP key (${envName("MCP_KEY")}) if one is set: ` +
+      `it must be copied in full, active, and have the mcp:connect scope plus read scopes (OmniRoute dashboard, API Keys). ` +
+      `Then restart and run \`${cliCommand("doctor")}\`. Help: ${HELP_URL}`
     );
   }
   return (
@@ -152,7 +168,7 @@ export function explainError(err: unknown, ctx: ExplainContext): string {
     );
   }
   if (isNetworkError(err)) {
-    return `${what} could not reach the server (${truncate(msg, 200)}). Check the address and port (OmniRoute's default port is 20128), that the server is running, and firewalls. Run \`${BRIDGE_NAME} doctor\`. Help: ${HELP_URL}`;
+    return `${what} could not reach the server (${truncate(msg, 200)}). Check the address and port in the "Server address" setting (OmniRoute's default port is 20128), that the server is running, and firewalls. Run \`${cliCommand("doctor")}\`. Help: ${HELP_URL}`;
   }
   const specific = ctx.omniroute || /Invalid management token|LOCAL_ONLY|INVALID_ORIGIN/.test(msg) ? explainText(msg, ctx) : undefined;
   const status = statusOf(err);
@@ -165,7 +181,7 @@ export function explainError(err: unknown, ctx: ExplainContext): string {
         : ctx.keyKind === "manage"
           ? envName("MANAGE_KEY")
           : `${envName("MCP_KEY")} (or ${envName("API_KEY")}, which is used for MCP when no separate MCP key is set)`;
-    return `${base}\nThe server did not accept the key. Check ${env} (no quotes or spaces), that the key is active, and run \`${BRIDGE_NAME} doctor\`. Help: ${HELP_URL}`;
+    return `${base}\nThe server did not accept the key. Check ${env} (no quotes or spaces), that the key is active, and run \`${cliCommand("doctor")}\`. Help: ${HELP_URL}`;
   }
   if (status === 403) {
     const scopes = scopesFor(ctx.tool);

@@ -36,7 +36,7 @@ body:
     attributes:
       label: Plugin version
       description: Shown after the plugin's name in the agent, or by `node "<plugin folder>/server/oz-omniroute-mcp.mjs" version`.
-      placeholder: "e.g. 0.3.3"
+      placeholder: "e.g. 0.3.4"
     validations:
       required: true
   - type: input

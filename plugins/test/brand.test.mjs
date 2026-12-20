@@ -64,7 +64,7 @@ test("package.json files agree with brand.json and with each other", () => {
     assert.equal(p.repository.url, `git+${BRAND.repository}.git`);
     assert.equal(p.bugs.url, `${BRAND.repository}/issues`);
   }
-  assert.equal(VERSION, "0.3.3");
+  assert.equal(VERSION, "0.3.4");
   assert.equal(json("plugins/opencode/plugin/package.json").version, VERSION);
   assert.equal(json("test/mock-server/package.json").version, VERSION);
   assert.match(rootPkg.scripts.build, new RegExp(`-w ${BRAND.bridgeName}\\b`));

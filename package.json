@@ -1,7 +1,7 @@
 {
   "name": "oz-omniroute",
   "private": true,
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "OZ OmniRoute MCP Client by OmniZen Apps: connects AI agents to an OmniRoute server (LLM proxy with model fallback, MCP gateway tools, usage skills). Unofficial; not affiliated with the OmniRoute project.",
   "author": "OmniZen Apps (https://apps.omnizn.com)",
   "license": "MIT",

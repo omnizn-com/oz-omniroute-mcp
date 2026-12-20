@@ -9,10 +9,10 @@
  * unless the caller asks for a reconnect. It never throws and never prints a key.
  */
 import type { CallToolResult, Tool } from "@modelcontextprotocol/sdk/types.js";
-import { BRIDGE_NAME, DISPLAY_NAME_VERSION, HELP_URL, STATUS_TOOL_NAME, envName } from "./brand.js";
+import { BRIDGE_NAME, DISPLAY_NAME_VERSION, HELP_URL, STATUS_TOOL_NAME, cliCommand, envName } from "./brand.js";
 import type { LoadedConfig } from "./config.js";
 import { MCP_DISABLED_FIX, MCP_STDIO_FIX } from "./doctor.js";
-import { explainError, messageOf, statusOf, truncate } from "./errors.js";
+import { explainError, isTimeout, messageOf, statusOf, truncate } from "./errors.js";
 import { listModels, type FetchLike } from "./proxy.js";
 import type { UpstreamManager } from "./upstream.js";
 
@@ -48,10 +48,12 @@ export interface StatusDeps {
 /** Drop the doctor/help pointers that errors.ts appends: the report ends with both once. */
 function lean(text: string): string {
   return text
-    .replace(new RegExp(` ?Run \`${BRIDGE_NAME} doctor\`\\.?`, "g"), "")
+    .replace(/ ?Run `[^`]* doctor`\.?/g, "")
     .replace(/ ?Help: https?:\/\/\S+/g, "")
     .trim();
 }
+
+const NO_ANSWER_FIX = "The server did not answer in time. Check the address, that the server is up, and that no firewall drops the connection.";
 
 /** Fix for a failed MCP connect, from the cached status probe and the explained error. */
 export function mcpFix(up: UpstreamManager): string {
@@ -60,7 +62,7 @@ export function mcpFix(up: UpstreamManager): string {
   if (info?.transport === "stdio") return MCP_STDIO_FIX;
   const status = statusOf(up.lastError);
   if (up.lastErrorText && /not answer|timed? ?out/i.test(up.lastErrorText) && !status) {
-    return "The server did not answer in time. Check the address, that the server is up, and that no firewall drops the connection.";
+    return NO_ANSWER_FIX;
   }
   return up.lastErrorText ? lean(up.lastErrorText) : "No details were recorded.";
 }
@@ -83,7 +85,9 @@ async function proxyLines(deps: StatusDeps, timeoutMs: number): Promise<string[]
     return [`- GET ${e.proxyUrl}/models: OK, ${models.length} models in ${Date.now() - t0} ms`];
   } catch (err) {
     const status = statusOf(err);
-    const lines = [`- GET ${e.proxyUrl}/models: FAILED after ${Date.now() - t0} ms`, `  ${lean(explainError(err, { omniroute: deps.upstream?.omniroute ?? false, keyKind: "proxy", timeoutMs }))}`];
+    // This check lists models; it runs none, so "pick a faster model" would mislead.
+    const why = isTimeout(err) ? NO_ANSWER_FIX : lean(explainError(err, { omniroute: deps.upstream?.omniroute ?? false, keyKind: "proxy", timeoutMs }));
+    const lines = [`- GET ${e.proxyUrl}/models: FAILED after ${Date.now() - t0} ms`, `  ${why}`];
     if (status === 404) lines.push(`  The proxy URL looks wrong: it should end in /v1. Fix ${envName("BASE_URL")} or set ${envName("PROXY_URL")}.`);
     return lines;
   }
@@ -134,7 +138,7 @@ export async function statusReport(deps: StatusDeps, args: Record<string, unknow
     out.push(
       "Server address: NOT CONFIGURED",
       `- ${l.endpointError ?? `${envName("BASE_URL")} is empty`}`,
-      `- Fix: set the server address in the plugin settings (${envName("BASE_URL")}: IP, IP:port or URL; OmniRoute's default port is 20128), or run \`${BRIDGE_NAME} setup\`, then restart the agent.`,
+      `- Fix: set the server address in the plugin settings (${envName("BASE_URL")}: IP, IP:port or URL; OmniRoute's default port is 20128), or run \`${cliCommand("setup")}\`, then restart the agent.`,
     );
   } else {
     const mark = (k: string) => (e.overridden.includes(k as never) ? " (set by hand)" : "");
@@ -158,7 +162,7 @@ export async function statusReport(deps: StatusDeps, args: Record<string, unknow
       out.push(`- check failed: ${messageOf(err)}`);
     }
   }
-  out.push("", `Full check: run \`${BRIDGE_NAME} doctor\` in a terminal. Help: ${HELP_URL}`);
+  out.push("", `Full check: run \`${cliCommand("doctor")}\` in a terminal. Help: ${HELP_URL}`);
   return out.join("\n");
 }
 

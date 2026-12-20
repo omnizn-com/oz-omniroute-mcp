@@ -1,6 +1,6 @@
 {
   "name": "omniroute-mock-server",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "private": true,
   "description": "Mock OmniRoute server (OpenAI proxy + MCP streamable-http/sse + management) for CI.",
   "license": "MIT",

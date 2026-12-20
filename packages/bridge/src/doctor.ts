@@ -5,7 +5,7 @@
  * request proves nothing about the key (and may cost money).
  */
 import { NEEDS_MANAGE_KEY, PROFILE_CLASSES, makeToolFilter, lookupTool, type Profile } from "./classify.js";
-import { BRAND, BRIDGE_NAME, CHAT_TOOL_NAME, DISPLAY_NAME, HELP_URL, MODELS_TOOL_NAME } from "./brand.js";
+import { BRAND, BRIDGE_NAME, CHAT_TOOL_NAME, DISPLAY_NAME, HELP_URL, MODELS_TOOL_NAME, cliCommand } from "./brand.js";
 import { ENV, type LoadedConfig } from "./config.js";
 import { errorBodyText, readTextCapped, type FetchLike } from "./proxy.js";
 import { explainText, messageOf, resultText, statusOf, truncate } from "./errors.js";
@@ -83,7 +83,7 @@ export async function runDoctor(loaded: LoadedConfig, deps: DoctorDeps = {}): Pr
 
   const e = loaded.endpoints;
   if (!e) {
-    checks.push({ status: "fail", name: "endpoints", detail: loaded.endpointError ?? "no address", fix: `Set ${ENV.baseUrl} (IP, IP:port or URL) or run \`${BRIDGE_NAME} setup\`.` });
+    checks.push({ status: "fail", name: "endpoints", detail: loaded.endpointError ?? "no address", fix: `Set ${ENV.baseUrl} (IP, IP:port or URL) or run \`${cliCommand("setup")}\`.` });
     return finish(report);
   }
   report.endpoints = { base: e.base, proxyUrl: e.proxyUrl, mcpStreamUrl: e.mcpStreamUrl, mcpSseUrl: e.mcpSseUrl, overridden: e.overridden };
@@ -266,7 +266,7 @@ export async function runDoctor(loaded: LoadedConfig, deps: DoctorDeps = {}): Pr
       fix:
         mcpFromProxy && authFail
           ? "Add the mcp:connect scope (plus read scopes) to the API key, or set a separate MCP key. Chat and model lists still work."
-          : up.lastErrorText?.replace(new RegExp(` Run \`${BRIDGE_NAME} doctor\`\\.?`, "g"), ""),
+          : up.lastErrorText?.replaceAll(` Run \`${cliCommand("doctor")}\`.`, "").replaceAll(` and run \`${cliCommand("doctor")}\`.`, "."),
     });
   } finally {
     await up.close().catch(() => undefined);

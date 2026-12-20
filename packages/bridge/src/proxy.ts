@@ -3,7 +3,7 @@
  * The chat and models bridge tools. Work with any OpenAI-compatible server.
  */
 import { HttpError, isTimeout, messageOf, providerRejected, truncate } from "./errors.js";
-import { MODELS_TOOL_NAME, envName } from "./brand.js";
+import { MODELS_TOOL_NAME, cliCommand, envName } from "./brand.js";
 
 export type FetchLike = typeof fetch;
 
@@ -334,7 +334,14 @@ export function formatChatOutcome(o: ChatOutcome): string {
       ? `${o.attempts.length ? " " : ""}Not tried, because the chat budget of ${+((o.budgetMs ?? 0) / 1000).toFixed(1)} s (${envName("CHAT_BUDGET_MS")}) was spent: ${o.notTried.join(", ")}.`
       : "";
     if (!o.attempts.length) return o.text ? o.text + skipped : skipped.trim();
-    return `All models failed. Tried: ${tried}${skipped ? "." + skipped : ""}`;
+    const hints: string[] = [];
+    if (o.attempts.some((a) => a.outcome === "http-error" && a.status === 404)) {
+      hints.push(`For a 404, check the model id: call ${MODELS_TOOL_NAME} with a filter to find one this key can use.`);
+    }
+    if (o.attempts.every((a) => a.outcome === "network-error")) {
+      hints.push(`The server could not be reached: check the "Server address" setting (${envName("BASE_URL")}) and that the server is running, then run \`${cliCommand("doctor")}\`.`);
+    }
+    return `All models failed. Tried: ${tried}${skipped ? "." + skipped : ""}${hints.length ? `\n${hints.join("\n")}` : ""}`;
   }
   const meta = [`model: ${o.requestedModel}${o.servedModel && o.servedModel !== o.requestedModel ? ` (served by ${o.servedModel})` : ""}`];
   if (o.fromReasoning) meta.push("content was empty; showing the model's reasoning text");

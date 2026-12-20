@@ -4,7 +4,7 @@ description: Rules for sending work through an OmniRoute server, or another Open
 license: MIT
 compatibility: Needs the oz-omniroute MCP server from OZ OmniRoute MCP Client (OmniZen Apps, https://apps.omnizn.com). The general rules work with any OpenAI-compatible proxy. Items marked (OmniRoute) need an OmniRoute server.
 metadata:
-  version: "0.3.3"
+  version: "0.3.4"
   checked: "2026-12-19"
   author: "OmniZen Apps (https://apps.omnizn.com)"
 ---

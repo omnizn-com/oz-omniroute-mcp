@@ -8,7 +8,7 @@
  */
 import type { CallToolResult, Tool } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { BRIDGE_NAME, CHAT_TOOL_NAME, DISPLAY_NAME, MODELS_TOOL_NAME, SKILL_LIST_TOOL_NAME, SKILL_READ_TOOL_NAME, envName } from "./brand.js";
+import { CHAT_TOOL_NAME, DISPLAY_NAME, MODELS_TOOL_NAME, SKILL_LIST_TOOL_NAME, SKILL_READ_TOOL_NAME, cliCommand, envName } from "./brand.js";
 import { NO_ACCOUNT_FIX, noProviderAccount } from "./chat-extras.js";
 import { HttpError, PROVIDER_REJECTED_FIX, explainError, isNetworkError, isTimeout, messageOf, providerRejected, resultText, statusOf, truncate, type ExplainContext } from "./errors.js";
 import { redact } from "./log.js";
@@ -94,7 +94,7 @@ function fixFor(err: unknown, ctx: ExplainContext): string {
 class OutOfTime extends Error {}
 
 const ADDRESS_FIX = "Check the server address and port (OmniRoute's default port is 20128), that the server is running, and that no firewall blocks it.";
-const NO_KEY_FIX = `Enter the API key in the plugin settings (${envName("API_KEY")}), then start a new session. In a terminal the app's settings are not visible: run \`${BRIDGE_NAME} setup\` with this program first.`;
+const NO_KEY_FIX = `Enter the API key in the plugin settings (${envName("API_KEY")}), then start a new session. In a terminal the app's settings are not visible: run \`${cliCommand("setup")}\` first.`;
 
 /** Turn a failed chat attempt into an error that errors.ts can explain. */
 function attemptError(a: Attempt | undefined): Error {
@@ -177,7 +177,7 @@ export async function runSelftest(bridge: Bridge, opts: SelftestOptions = {}): P
     if (!e) {
       return fail(
         `no server address; ${keys}`,
-        `Enter the server address in the plugin settings (${envName("BASE_URL")}), then restart the app. In a terminal the app's settings are not visible: run \`${BRIDGE_NAME} setup\` with this program first.`,
+        `Enter the server address in the plugin settings (${envName("BASE_URL")}), then restart the app. In a terminal the app's settings are not visible: run \`${cliCommand("setup")}\` first.`,
       );
     }
     const connect = upstream?.connect().catch(() => undefined);

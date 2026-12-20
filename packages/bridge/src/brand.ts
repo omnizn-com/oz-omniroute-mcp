@@ -78,5 +78,13 @@ export const PER_SKILL_TOOL_PREFIX = `${P}skill__`;
 /** URI scheme of skill resources: the tool prefix without its trailing "_", plus "-skill" (oz_ gives "oz-skill"). */
 export const SKILL_URI_SCHEME = `${P.replace(/[_-]+$/, "").replace(/_/g, "-")}-skill`;
 
+/**
+ * A shell command that works for this install. Plugins run the bundle by path and put nothing
+ * on PATH, so the bare CLI name only works for an npm install.
+ */
+export function cliCommand(sub: string, script: string | undefined = process.argv[1]): string {
+  return script && script.replace(/\\/g, "/").endsWith(`/${BUNDLE_FILE}`) ? `node "${script}" ${sub}` : `${BRIDGE_NAME} ${sub}`;
+}
+
 /** Name of a bridge setting's environment variable: envName("BASE_URL") is ENV_PREFIX + "BASE_URL". */
 export const envName = (suffix: string): string => `${ENV_PREFIX}${suffix}`;
