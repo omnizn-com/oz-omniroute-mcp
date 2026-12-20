@@ -35,8 +35,8 @@ body:
     id: plugin_version
     attributes:
       label: Plugin version
-      description: Run the bridge with `version`.
-      placeholder: "e.g. 0.3.0"
+      description: Shown after the plugin's name in the agent, or by `node "<plugin folder>/server/oz-omniroute-mcp.mjs" version`.
+      placeholder: "e.g. 0.3.3"
     validations:
       required: true
   - type: input
@@ -62,7 +62,7 @@ body:
     id: doctor
     attributes:
       label: doctor output
-      description: Run `node <plugin folder>/server/oz-omniroute-mcp.mjs doctor` and paste the output. It does not print keys.
+      description: Run `node "<plugin folder>/server/oz-omniroute-mcp.mjs" doctor` and paste the output. It does not print keys.
       render: text
   - type: textarea
     id: logs

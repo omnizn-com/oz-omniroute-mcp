@@ -1,17 +1,16 @@
 // Shared writer for the portable "Agent Plugins 1.0" layout.
 import { cpSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { BRAND, copyLegal } from "../brand.mjs";
+import { BRAND, copyLegal, withVersion } from "../brand.mjs";
 
 export const PLUGIN_NAME = BRAND.slug;
-export const DESCRIPTION = BRAND.shortDescription;
 
 export function buildPortableManifest(version) {
   return {
     $schema: "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
     name: PLUGIN_NAME,
     version,
-    description: DESCRIPTION,
+    description: withVersion(version, BRAND.shortDescription),
     // Same {name, url} shape as Claude Code and Antigravity.
     author: { name: BRAND.author.name, url: BRAND.author.url },
     license: BRAND.license,

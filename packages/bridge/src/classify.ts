@@ -18,13 +18,15 @@
  *
  * docs/tool-classes.md is generated from this file (`npm run gen:tool-classes`).
  */
-import { BRIDGE_NAME, CHAT_TOOL_NAME, MODELS_TOOL_NAME, PER_SKILL_TOOL_PREFIX, SKILL_LIST_TOOL_NAME, SKILL_READ_TOOL_NAME, envName } from "./brand.js";
+import { PROFILE_SET_TOOL_NAME, PROFILE_TOOL_NAME } from "./profile.js";
+import { BRIDGE_NAME, CHAT_TOOL_NAME, MODELS_TOOL_NAME, PER_SKILL_TOOL_PREFIX, SKILL_LIST_TOOL_NAME, SKILL_READ_TOOL_NAME, STATUS_TOOL_NAME, envName } from "./brand.js";
+import { SELFTEST_TOOL_NAME, WORKLOG_TOOL_NAME } from "./tool-names.js";
 
 export type ToolClass = "read" | "execute" | "write" | "destructive";
 
 export interface ToolInfo {
   class: ToolClass;
-  /** Scopes from the live /api/mcp/tools inventory (2026-12-19, OmniRoute 3.8.55). */
+  /** Scopes from the live /api/mcp/tools inventory of OmniRoute 3.8.55. */
   scopes: string[];
   /** Why the class differs from what the name or scope suggests. */
   note?: string;
@@ -175,9 +177,16 @@ export const NEEDS_MANAGE_KEY = new Set<string>([
   "omniroute_cache_stats",
 ]);
 
-/** True only for the hard-coded management-only read tools: the ones the management key may be used for. */
+/**
+ * Read tools that answer on a normal key but leave parts out: their management sub-checks come
+ * back as 403 AUTH_001 "Invalid management token" inside the result (OmniRoute 3.8.55). They go
+ * through the management-key session when one is set, and through the normal key otherwise.
+ */
+export const PREFERS_MANAGE_KEY = new Set<string>(["omniroute_get_health"]);
+
+/** True only for the hard-coded read tools above: the ones the management key may be used for. */
 export function usesManageKey(name: string): boolean {
-  return NEEDS_MANAGE_KEY.has(name) && classify(name) === "read";
+  return (NEEDS_MANAGE_KEY.has(name) || PREFERS_MANAGE_KEY.has(name)) && classify(name) === "read";
 }
 
 /**
@@ -203,10 +212,19 @@ export function hasUntrustedOutput(name: string): boolean {
 
 /** Tools added by the bridge itself (not forwarded upstream). */
 export const BRIDGE_TOOLS: Record<string, ToolInfo> = {
-  [CHAT_TOOL_NAME]: { class: "execute", scopes: [], note: "bridge tool: POST {proxy}/chat/completions with the API key" },
+  [CHAT_TOOL_NAME]: { class: "execute", scopes: [], note: "bridge tool: POST {proxy}/chat/completions with the API key; input_files reads and output_file writes local files inside the allowed folders only" },
   [MODELS_TOOL_NAME]: { class: "read", scopes: [], note: "bridge tool: GET {proxy}/models" },
   [SKILL_LIST_TOOL_NAME]: { class: "read", scopes: [], note: "bridge tool: installed skills from the Local Corpus index.json (needs read:local-corpus) or OmniRoute 3.8.56+ skill_* tools" },
   [SKILL_READ_TOOL_NAME]: { class: "read", scopes: [], note: "bridge tool: a skill's SKILL.md or linked file, paged through local_corpus_read; prefers OmniRoute 3.8.56+ skill_* text" },
+  [STATUS_TOOL_NAME]: { class: "read", scopes: [], note: "bridge tool: connection report (addresses, which keys are set, GET {proxy}/models, last MCP connect result); listed in every profile, including none" },
+  [PROFILE_TOOL_NAME]: { class: "read", scopes: [], note: "bridge tool: provider plans from the local profile file, the PROVIDER_PLANS setting and GET {proxy}/models" },
+  [PROFILE_SET_TOOL_NAME]: {
+    class: "write",
+    scopes: [],
+    note: "bridge tool: writes only the local profile file, never the server, so it is offered in every profile except none (like all bridge tools); call it only after the user states the plan",
+  },
+  [WORKLOG_TOOL_NAME]: { class: "write", scopes: [], note: "bridge tool: writes only local work logs in .oz-work/, never the server, so it is offered in every profile except none" },
+  [SELFTEST_TOOL_NAME]: { class: "execute", scopes: [], note: "bridge tool: one PASS, FAIL or SKIP line per check; sends one short prompt to one model; listed in every profile, including none" },
 };
 
 /** Bridge tools served from the proxy (OpenAI-compatible API). */
@@ -291,13 +309,13 @@ export function renderToolClassesMarkdown(): string {
     "",
     `Counts (rows below, including the skill_* and ${PER_SKILL_TOOL_PREFIX}* patterns and the bridge tools): ${counts}.`,
     "",
-    "Needs manage key: the tool fails on a normal key. With the optional management key set, the bridge calls these tools (only these) through a separate session that uses it.",
+    "Needs manage key: the tool fails on a normal key. With the optional management key set, the bridge calls these tools through a separate session that uses it. \"For details\" marks a tool that answers on a normal key but leaves parts out; it uses the same session when the management key is set. No other tool gets that key.",
     "",
     "| Tool | Class | Scopes | Needs manage key | Note |",
     "|---|---|---|---|---|",
   ];
   for (const r of rows) {
-    lines.push(`| \`${r.name}\` | ${r.class} | ${r.scopes.join(", ") || "none"} | ${NEEDS_MANAGE_KEY.has(r.name) ? "yes" : ""} | ${r.note ?? ""} |`);
+    lines.push(`| \`${r.name}\` | ${r.class} | ${r.scopes.join(", ") || "none"} | ${NEEDS_MANAGE_KEY.has(r.name) ? "yes" : PREFERS_MANAGE_KEY.has(r.name) ? "for details" : ""} | ${r.note ?? ""} |`);
   }
   return lines.join("\n") + "\n";
 }

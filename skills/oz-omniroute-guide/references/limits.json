@@ -1,6 +1,8 @@
 [
  {
   "provider": "groq",
+  "plan": "free",
+  "plan_name": "Free plan",
   "model_pattern": "openai/gpt-oss-120b",
   "rpm": 10,
   "rpd": 100,
@@ -39,11 +41,17 @@
   "other_limits": "Per-model caps; whichever limit hit first applies; org-level; cached tokens not counted; 429 + retry-after",
   "unverified_fields": [
    "rate-limits table labelled 'Free Plan Limits / Developer Plan Limits' - plan attribution ambiguous",
-   "effort default"
-  ]
+   "effort default",
+   "rate-limits table header names both Free and Developer plans and the text calls the values Developer base limits (re-read 2026-12-19); Radar lists 6,000,000 tokens/month recurring daily for this model, which matches 200,000 TPD on the free plan"
+  ],
+  "verify_at": "https://console.groq.com/docs/rate-limits",
+  "page_date": "none shown",
+  "status": "VERIFIED, with caveats"
  },
  {
   "provider": "groq",
+  "plan": "free",
+  "plan_name": "Free plan",
   "model_pattern": "openai/gpt-oss-20b",
   "rpm": 10,
   "rpd": 100,
@@ -69,10 +77,18 @@
    "https://console.groq.com/docs/models"
   ],
   "checked": "2026-12-19",
-  "verified": true
+  "verified": true,
+  "verify_at": "https://console.groq.com/docs/rate-limits",
+  "page_date": "none shown",
+  "status": "VERIFIED, with caveats",
+  "unverified_fields": [
+   "rate-limits table header names both Free and Developer plans and the text calls the values Developer base limits (re-read 2026-12-19); Radar lists 6,000,000 tokens/month recurring daily for this model, which matches 200,000 TPD on the free plan"
+  ]
  },
  {
   "provider": "groq",
+  "plan": "free",
+  "plan_name": "Free plan",
   "model_pattern": "openai/gpt-oss-safeguard-20b",
   "rpm": 3,
   "rpd": 100,
@@ -92,10 +108,18 @@
    "https://console.groq.com/docs/models"
   ],
   "checked": "2026-12-19",
-  "verified": true
+  "verified": true,
+  "verify_at": "https://console.groq.com/docs/rate-limits",
+  "page_date": "none shown",
+  "status": "VERIFIED, with caveats",
+  "unverified_fields": [
+   "rate-limits table header names both Free and Developer plans and the text calls the values Developer base limits (re-read 2026-12-19); Radar lists 6,000,000 tokens/month recurring daily for this model, which matches 200,000 TPD on the free plan"
+  ]
  },
  {
   "provider": "groq",
+  "plan": "free",
+  "plan_name": "Free plan",
   "model_pattern": "qwen/qwen3.8-27b",
   "rpm": 10,
   "rpd": 100,
@@ -123,10 +147,18 @@
    "https://console.groq.com/docs/models"
   ],
   "checked": "2026-12-19",
-  "verified": true
+  "verified": true,
+  "verify_at": "https://console.groq.com/docs/rate-limits",
+  "page_date": "none shown",
+  "status": "VERIFIED, with caveats",
+  "unverified_fields": [
+   "rate-limits table header names both Free and Developer plans and the text calls the values Developer base limits (re-read 2026-12-19); Radar lists 6,000,000 tokens/month recurring daily for this model, which matches 200,000 TPD on the free plan"
+  ]
  },
  {
   "provider": "groq",
+  "plan": "free",
+  "plan_name": "Free plan",
   "model_pattern": "meta-models/muse-spark-open",
   "rpm": null,
   "rpd": null,
@@ -149,10 +181,15 @@
    "https://console.groq.com/docs/models"
   ],
   "checked": "2026-12-19",
-  "verified": false
+  "verified": false,
+  "verify_at": "https://console.groq.com/docs/reasoning",
+  "page_date": "none shown",
+  "status": "UNVERIFIED (secondary)"
  },
  {
   "provider": "groq",
+  "plan": "free",
+  "plan_name": "Free plan",
   "model_pattern": "llama-3.3-70b-versatile",
   "rpm": null,
   "rpd": null,
@@ -172,10 +209,15 @@
    "https://raw.githubusercontent.com/diegosouzapw/OmniRoute/main/docs/reference/FREE_TIERS.md"
   ],
   "checked": "2026-12-19",
-  "verified": false
+  "verified": false,
+  "verify_at": "https://console.groq.com/docs/models",
+  "page_date": "none shown",
+  "status": "UNVERIFIED (secondary)"
  },
  {
   "provider": "groq",
+  "plan": "free",
+  "plan_name": "Free plan",
   "model_pattern": "whisper-large-v3*",
   "rpm": 10,
   "rpd": 100,
@@ -195,10 +237,51 @@
    "https://console.groq.com/docs/models"
   ],
   "checked": "2026-12-19",
-  "verified": true
+  "verified": true,
+  "verify_at": "https://console.groq.com/docs/rate-limits",
+  "page_date": "none shown",
+  "status": "VERIFIED, with caveats",
+  "unverified_fields": [
+   "rate-limits table header names both Free and Developer plans and the text calls the values Developer base limits (re-read 2026-12-19); Radar lists 6,000,000 tokens/month recurring daily for this model, which matches 200,000 TPD on the free plan"
+  ]
+ },
+ {
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "billing FAQ: 'Significantly increased rate limits for production workloads'; no numbers published there; per-org limits show in the console",
+   "Batch and Flex processing on the Developer plan"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "groq",
+  "plan": "paid",
+  "plan_name": "Developer (pay as you go)",
+  "model_pattern": "*",
+  "trains_on_prompts": false,
+  "privacy_note": "Same terms as the free plan: Services Agreement s4.2, logs up to 30 days unless Zero Data Retention is on.",
+  "source_urls": [
+   "https://console.groq.com/docs/billing-faqs",
+   "https://console.groq.com/docs/rate-limits"
+  ],
+  "verified": true,
+  "other_limits": "Higher per-org limits; read them in the console",
+  "verify_at": "https://console.groq.com/docs/billing-faqs",
+  "status": "VERIFIED, with caveats",
+  "unverified_fields": [
+   "numeric Developer limits"
+  ]
  },
  {
   "provider": "nvidia",
+  "plan": "free",
+  "plan_name": "API trial (build.nvidia.com)",
   "model_pattern": "*  (build.nvidia.com hosted NIM, integrate.api.nvidia.com)",
   "rpm": 40,
   "rpd": null,
@@ -208,12 +291,12 @@
   "requires_key": true,
   "requires_card": false,
   "trains_on_prompts": true,
-  "privacy_note": "NVIDIA API Trial Terms s3.3(iv): may use User/Generated Content 'to improve NVIDIA products and services'. s2.4 stores User Content 30 days without Subscription. Trial = testing/evaluation, not production (s1.2, s1.4).",
+  "privacy_note": "NVIDIA API Trial Terms s3.3(iv): NVIDIA collects User Content and Generated Content 'to improve NVIDIA products and services, including AI models'. s1.4: without a Subscription, 'internal testing and evaluation purposes, not in production'. s2.4: 30-day storage applies to some services such as fine-tuning; s3.3 logs usage for security, fraud and abuse. Re-read 2026-12-19.",
   "quirks": [
    "trial/eval only - not production",
    "~40 RPM is user/forum-reported and in OmniRoute FREE_TIERS, not in the terms",
    "credit-style allowance reported by users (e.g. 1,000 credits) - unverified",
-   "Kilo docs: use is logged, 'not linked to identity'; do not send confidential data"
+   "Kilo docs (re-read 2026-12-19): NVIDIA free endpoints are 'Trial use only - do not submit personal or confidential data'; use is logged for security and to improve NVIDIA products"
   ],
   "recommended_params": {
    "max_tokens": 4096
@@ -226,15 +309,20 @@
   ],
   "checked": "2026-12-19",
   "verified": true,
-  "other_limits": "10,000 requests/day (OmniRoute FREE_TIERS, secondary)",
+  "other_limits": "40 RPM and 1,000 starter credits per NVIDIA developer forum threads (secondary, 2026); 10,000 requests/day per OmniRoute FREE_TIERS (secondary)",
   "unverified_fields": [
    "rpm",
    "credits",
    "daily cap"
-  ]
+  ],
+  "verify_at": "https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf",
+  "page_date": "2025-09-19 (document version)",
+  "status": "VERIFIED, with caveats"
  },
  {
   "provider": "kilocode",
+  "plan": "free",
+  "plan_name": "Free routes",
   "model_pattern": "kilo-auto/free",
   "rpm": null,
   "rpd": null,
@@ -244,7 +332,7 @@
   "requires_key": false,
   "requires_card": false,
   "trains_on_prompts": true,
-  "privacy_note": "Kilo docs: Auto Free may route to providers that log prompts and outputs, who may use them to improve services; 'Do not submit personal or confidential data'.",
+  "privacy_note": "Kilo docs (re-read 2026-12-19): 'Auto Free may route your requests to providers that log prompts and outputs and use them to improve their services.' 'Do not submit personal or confidential data when using Auto Free.' It may route to NVIDIA's free endpoints.",
   "quirks": [
    "routes to a rotating free set chosen server-side",
    "`kilocode/scaledown/toolcall:free` only accepts requests that include tools (Radar test)",
@@ -259,10 +347,15 @@
   ],
   "checked": "2026-12-19",
   "verified": true,
-  "other_limits": "Anonymous: 100 requests/hour per IP (Kilo docs authentication page, 2026-12-18 copy). OmniRoute states 200/hour per IP - conflict; use the lower figure."
+  "other_limits": "Anonymous: 100 requests/hour per IP (Kilo authentication page, re-read 2026-12-19). OmniRoute states 200/hour per IP; conflict, use the lower figure.",
+  "verify_at": "https://kilo.ai/docs/code-with-ai/agents/free-and-budget-models",
+  "page_date": "none shown",
+  "status": "VERIFIED"
  },
  {
   "provider": "kilocode",
+  "plan": "free",
+  "plan_name": "Free routes",
   "model_pattern": "*:free / nvidia/nemotron-*:free / stealth/*",
   "rpm": null,
   "rpd": null,
@@ -285,10 +378,18 @@
   ],
   "checked": "2026-12-19",
   "verified": true,
-  "other_limits": "Per-account when signed in, per-IP when anonymous."
+  "other_limits": "Per-account when signed in, per-IP when anonymous.",
+  "verify_at": "https://kilo.ai/docs/code-with-ai/agents/free-and-budget-models",
+  "page_date": "none shown",
+  "status": "VERIFIED, with caveats",
+  "unverified_fields": [
+   "stealth/* privacy: Kilo docs say nothing about stealth models (re-read 2026-12-19); treated as may-train by inference from OpenRouter stealth terms"
+  ]
  },
  {
   "provider": "cloudflare-ai",
+  "plan": "free",
+  "plan_name": "Workers Free (daily neuron allocation)",
   "model_pattern": "@cf/* (llama-3.3-70b-instruct-fp8-fast, llama-3.1-8b*, gpt-oss-*, etc.)",
   "rpm": 300,
   "rpd": null,
@@ -324,10 +425,43 @@
   ],
   "checked": "2026-12-19",
   "verified": true,
-  "other_limits": "Neurons: 10,000/day free"
+  "other_limits": "10,000 neurons/day; requests fail after the allocation until 00:00 UTC",
+  "verify_at": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+  "page_date": "2026-12-14",
+  "status": "VERIFIED"
+ },
+ {
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "10,000 neurons/day included, then $0.011 per 1,000 neurons"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "2026-12-14",
+  "provider": "cloudflare-ai",
+  "plan": "paid",
+  "plan_name": "Workers Paid",
+  "model_pattern": "@cf/*",
+  "trains_on_prompts": false,
+  "privacy_note": "Same data terms as Workers Free.",
+  "source_urls": [
+   "https://developers.cloudflare.com/workers-ai/platform/pricing/"
+  ],
+  "verified": true,
+  "other_limits": "Billed past 10,000 neurons/day",
+  "verify_at": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+  "status": "VERIFIED"
  },
  {
   "provider": "gemini",
+  "plan": "free",
+  "plan_name": "Gemini API free tier (AI Studio key, no billing)",
   "model_pattern": "gemini-3.5-flash / 3.1-flash-lite / 3-flash-preview / 2.5-flash / 2.5-flash-lite / 2.5-pro / gemma-4",
   "rpm": null,
   "rpd": null,
@@ -345,7 +479,7 @@
    "thinking_level per model: 3.5-flash-lite default minimal; 3-flash-preview default high; 3.1-pro-preview default high, low/medium/high only",
    "max_output_tokens includes thought tokens - low caps can truncate/empty answers",
    "thought signatures must round-trip in stateless multi-turn tool use (3.x)",
-   "tool schemas: parameterless tools with empty properties rejected by some endpoints (forum 2025; workaround dummy property); additionalProperties caused MALFORMED_FUNCTION_CALL on gemini-3-flash-preview in one forum report (unresolved cause); OmniRoute opencode plugin strips $schema/additionalProperties for Gemini (03-omniroute-sources) - do the same",
+   "tool schemas: parameterless tools with empty properties rejected by some endpoints (forum 2025; workaround dummy property); additionalProperties caused MALFORMED_FUNCTION_CALL on gemini-3-flash-preview in one forum report (unresolved cause); OmniRoute opencode plugin strips $schema/additionalProperties for Gemini - do the same",
    "safety: adjustable categories default Off on 2.5+, but some harms always blocked; blocked request -> HTTP 400 / empty candidate (Interactions API doc)",
    "gemini-2.0-flash shut down 2026-06-01",
    "gemini-3.1-pro-preview has NO free tier on pricing page",
@@ -367,14 +501,49 @@
   ],
   "checked": "2026-12-19",
   "verified": true,
-  "other_limits": "Free per-model numeric limits not published in docs fetched (null).",
+  "other_limits": "Free per-model numbers are shown only in AI Studio. Tiers: Free (active project or trial), Tier 1 (billing linked), Tier 2 ($100 paid + 3 days), Tier 3 ($1,000 paid + 30 days). Gemini 3.1 Pro Preview and image/video models have no free tier.",
   "unverified_fields": [
    "tool-schema keyword restrictions (forum-sourced)"
-  ]
+  ],
+  "verify_at": "https://ai.google.dev/gemini-api/docs/rate-limits",
+  "page_date": "2026-10-28 (rate-limits page)",
+  "status": "VERIFIED, with caveats"
+ },
+ {
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "Tier 1: billing account linked, $250 cap; Tier 2: $100 paid + 3 days, $2,000 cap; Tier 3: $1,000 paid + 30 days"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "2026-10-28 (rate-limits page)",
+  "provider": "gemini",
+  "plan": "paid",
+  "plan_name": "Gemini API paid tiers (Tier 1 to 3, billing linked)",
+  "model_pattern": "all Gemini API models, including those with no free tier",
+  "trains_on_prompts": false,
+  "privacy_note": "Pricing page: 'Used to improve our products: No' on the paid tier. Gemini API Terms, Paid Services.",
+  "source_urls": [
+   "https://ai.google.dev/gemini-api/docs/rate-limits",
+   "https://ai.google.dev/gemini-api/docs/pricing",
+   "https://ai.google.dev/gemini-api/terms"
+  ],
+  "verified": true,
+  "other_limits": "Per-model limits per tier, shown in AI Studio",
+  "verify_at": "https://ai.google.dev/gemini-api/docs/pricing",
+  "status": "VERIFIED"
  },
  {
   "provider": "agy",
-  "model_pattern": "antigravity (Gemini 4 Hydrogen on Free/Plus)",
+  "plan": "free",
+  "plan_name": "Antigravity Free and Google AI Plus",
+  "model_pattern": "antigravity (Gemini Helium and Gemini Hydrogen on Free and Google AI Plus)",
   "rpm": null,
   "rpd": null,
   "tpm": null,
@@ -383,9 +552,9 @@
   "requires_key": false,
   "requires_card": false,
   "trains_on_prompts": "unknown",
-  "privacy_note": "Plans page silent on free-tier training; FAQ: 'You can opt out of data collection' in Settings. ToS prohibits using Antigravity OAuth tokens in third-party software, raw-proxy use, pooling/reselling; suspension possible.",
+  "privacy_note": "Antigravity FAQ (re-read 2026-12-19): no OAuth tokens or entitlements 'directly inside third-party software'; no 'raw model proxy for an external agent loop or inference backend'; no sharing, pooling or reselling; violations may suspend Antigravity access. Opt out of data collection in Settings. Plans page is silent on training for personal accounts.",
   "quirks": [
-   "Free/Plus quota is WEEKLY (not 5-hour); Pro/Ultra refresh every 5h plus weekly cap",
+   "Free/Plus: \"A meaningful quota, refreshed weekly\" (plans page, re-read 2026-12-19); Pro/Ultra refresh every 5h plus weekly cap",
    "permitted: ACP, `agy -p` headless, as tool/subagent from your own terminal/CI; NOT permitted: OAuth creds outside official runtime, proxy via gateway",
    "Google staff: wrapping agy inside third-party agents not supported on individual Pro plan",
    "OmniRoute fixes: parameter-less tools rejected by Claude Code (synthetic `reason` arg removed, #18269)",
@@ -400,10 +569,58 @@
   ],
   "checked": "2026-12-19",
   "verified": true,
-  "other_limits": "Weekly quota, size not quantified"
+  "other_limits": "Weekly quota, size not quantified",
+  "verify_at": "https://antigravity.google/docs/plans.md",
+  "page_date": "none shown",
+  "status": "VERIFIED, with caveats",
+  "unverified_fields": [
+   "training on personal plans (not stated)",
+   "quota size (not stated)",
+   "community quota-lockout reports (forum titles only)"
+  ]
+ },
+ {
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": false,
+  "requires_card": true,
+  "quirks": [
+   "Pro: 'A high, generous quota, refreshed every five hours until the weekly limit is reached'; Ultra: highest quota, 5-hour refresh",
+   "Pro trial: lower quota and fewer models, subject to capacity",
+   "Workspace subscriptions do not include Antigravity usage",
+   "Gemini CLI and Code Assist IDE extensions stopped serving consumer accounts on 2026-06-18; consumer plans now reach Gemini through Antigravity",
+   "bundled offers (Pro included with another subscription) can show fewer models than paid Pro: ask the user which models they see"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "agy",
+  "plan": "bundled",
+  "plan_name": "Google AI Pro or Ultra (consumer subscription, used through Antigravity)",
+  "model_pattern": "Gemini Neon, Carbon, Helium, Hydrogen and paid-tier partner models (Pro); full frontier set (Ultra)",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "FAQ: Team plans do not train on company data by default; nothing is stated for personal Pro or Ultra plans. Data collection can be switched off in Settings. Credentials must not be used inside third-party software or as a raw model proxy.",
+  "source_urls": [
+   "https://antigravity.google/docs/plans.md",
+   "https://antigravity.google/docs/faq",
+   "https://developers.google.com/gemini-code-assist/resources/privacy-notice-gemini-code-assist-individuals"
+  ],
+  "verified": true,
+  "other_limits": "5-hour refresh plus a weekly cap; sizes not published",
+  "verify_at": "https://antigravity.google/docs/plans.md",
+  "status": "VERIFIED, with caveats",
+  "unverified_fields": [
+   "quota sizes",
+   "training on personal plans"
+  ]
  },
  {
   "provider": "openrouter",
+  "plan": "free",
+  "plan_name": "Free models, under $10 lifetime credits",
   "model_pattern": "*:free",
   "rpm": 20,
   "rpd": 50,
@@ -430,10 +647,45 @@
   ],
   "checked": "2026-12-19",
   "verified": true,
-  "other_limits": "Paid tier >=$10 lifetime: 1000 req/day"
+  "other_limits": "Paid tier >=$10 lifetime: 1000 req/day",
+  "verify_at": "https://openrouter.ai/docs/api-reference/limits",
+  "page_date": "none shown",
+  "status": "VERIFIED"
+ },
+ {
+  "rpm": 20,
+  "rpd": 1000,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": false,
+  "quirks": [
+   "a negative credit balance can block free models too",
+   "paid (non-free) models follow each provider's own limits"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "openrouter",
+  "plan": "paid",
+  "plan_name": "Free models with at least $10 lifetime credits",
+  "model_pattern": "*:free",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "Same account-level training setting as free use; separate settings exist for paid and free models.",
+  "source_urls": [
+   "https://openrouter.ai/docs/api-reference/limits",
+   "https://openrouter.ai/docs/guides/privacy/logging"
+  ],
+  "verified": true,
+  "other_limits": "1,000 requests/day on :free models",
+  "verify_at": "https://openrouter.ai/docs/api-reference/limits",
+  "status": "VERIFIED"
  },
  {
   "provider": "cerebras",
+  "plan": "free",
+  "plan_name": "Free Trial ($5 credit, card required)",
   "model_pattern": "gpt-oss-120b",
   "rpm": 5,
   "rpd": null,
@@ -455,10 +707,15 @@
    "https://www.cerebras.ai/privacy-policy"
   ],
   "checked": "2026-12-19",
-  "verified": true
+  "verified": true,
+  "verify_at": "https://inference-docs.cerebras.ai/support/rate-limits",
+  "page_date": "none shown",
+  "status": "VERIFIED"
  },
  {
   "provider": "cerebras",
+  "plan": "free",
+  "plan_name": "Free Trial ($5 credit, card required)",
   "model_pattern": "inkling-2-small",
   "rpm": 15,
   "rpd": null,
@@ -477,10 +734,15 @@
    "https://inference-docs.cerebras.ai/support/rate-limits"
   ],
   "checked": "2026-12-19",
-  "verified": true
+  "verified": true,
+  "verify_at": "https://inference-docs.cerebras.ai/support/rate-limits",
+  "page_date": "none shown",
+  "status": "VERIFIED"
  },
  {
   "provider": "cerebras",
+  "plan": "free",
+  "plan_name": "Free Trial ($5 credit, card required)",
   "model_pattern": "qwen-3.8-27b",
   "rpm": 300,
   "rpd": null,
@@ -499,10 +761,99 @@
    "https://inference-docs.cerebras.ai/support/rate-limits"
   ],
   "checked": "2026-12-19",
-  "verified": true
+  "verified": true,
+  "verify_at": "https://inference-docs.cerebras.ai/support/rate-limits",
+  "page_date": "none shown",
+  "status": "VERIFIED"
+ },
+ {
+  "rpm": 1000,
+  "rpd": null,
+  "tpm": 1500000,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "uncached TPM 500K",
+   "no hourly or daily caps on Developer"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "cerebras",
+  "plan": "paid",
+  "plan_name": "Developer (pay as you go)",
+  "model_pattern": "gpt-oss-120b",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "As the free trial: 'We do not retain inputs and outputs'; training not stated.",
+  "source_urls": [
+   "https://inference-docs.cerebras.ai/support/rate-limits"
+  ],
+  "verified": true,
+  "verify_at": "https://inference-docs.cerebras.ai/support/rate-limits",
+  "status": "VERIFIED"
+ },
+ {
+  "rpm": 750,
+  "rpd": null,
+  "tpm": 750000,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "uncached TPM 150K",
+   "no hourly or daily caps on Developer"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "cerebras",
+  "plan": "paid",
+  "plan_name": "Developer (pay as you go)",
+  "model_pattern": "inkling-2-small",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "As the free trial: 'We do not retain inputs and outputs'; training not stated.",
+  "source_urls": [
+   "https://inference-docs.cerebras.ai/support/rate-limits"
+  ],
+  "verified": true,
+  "verify_at": "https://inference-docs.cerebras.ai/support/rate-limits",
+  "status": "VERIFIED"
+ },
+ {
+  "rpm": 300,
+  "rpd": null,
+  "tpm": 750000,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "uncached TPM 150K",
+   "no hourly or daily caps on Developer"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "cerebras",
+  "plan": "paid",
+  "plan_name": "Developer (pay as you go)",
+  "model_pattern": "qwen-3.8-27b",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "As the free trial: 'We do not retain inputs and outputs'; training not stated.",
+  "source_urls": [
+   "https://inference-docs.cerebras.ai/support/rate-limits"
+  ],
+  "verified": true,
+  "verify_at": "https://inference-docs.cerebras.ai/support/rate-limits",
+  "status": "VERIFIED"
  },
  {
   "provider": "mistral",
+  "plan": "free",
+  "plan_name": "Experiment (free)",
   "model_pattern": "*",
   "rpm": null,
   "rpd": null,
@@ -512,9 +863,9 @@
   "requires_key": true,
   "requires_card": false,
   "trains_on_prompts": true,
-  "privacy_note": "Mistral help: 'API requests made under the Experiment plan may be used to train Mistral's models.' Phone verification required.",
+  "privacy_note": "help.mistral.ai Experiment article (re-read 2026-12-19, 'Updated over a month ago'): free API with a verified phone number; 'API requests made under the Experiment plan may be used to train Mistral's models.'",
   "quirks": [
-   "CONFLICT: docs.mistral.ai tier page (2026-12-18 copy) says Free mode has no API usage and free-tier keys get HTTP 402 (code 2314) until pay-as-you-go; help.mistral.ai Experiment article says free API available. OmniRoute FREE_TIERS says 2 RPM/500K TPM. Test with a real key before relying on it."
+   "CONFLICT (both pages re-read 2026-12-19): docs.mistral.ai tier page says Free mode has 'no API usage' and free keys fail with HTTP 402 (code 2314) until pay-as-you-go; the help article still offers a free Experiment plan. OmniRoute FREE_TIERS says 2 RPM/500K TPM (secondary). Treat as paid unless the key proves otherwise; if free, it trains."
   ],
   "recommended_params": {},
   "source_urls": [
@@ -523,10 +874,48 @@
    "https://raw.githubusercontent.com/diegosouzapw/OmniRoute/main/docs/reference/FREE_TIERS.md"
   ],
   "checked": "2026-12-19",
-  "verified": false
+  "verified": true,
+  "verify_at": "https://help.mistral.ai/en/articles/455206-how-can-i-try-the-api-for-free-with-the-experiment-plan",
+  "page_date": "none shown",
+  "status": "conflicting"
+ },
+ {
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "usage-limits page: Free mode has no API usage; requests fail with HTTP 402 (code 2314) until pay-as-you-go credits or a Pro/Team plan",
+   "per-model rate limits shown in the Admin Panel"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "mistral",
+  "plan": "paid",
+  "plan_name": "Pay as you go (Scale), Pro or Team",
+  "model_pattern": "*",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "Training stance for paid API use was not read on a Mistral page in this check.",
+  "source_urls": [
+   "https://docs.mistral.ai/admin/billing-usage/usage-limits",
+   "https://help.mistral.ai/en/articles/455206-how-can-i-try-the-api-for-free-with-the-experiment-plan"
+  ],
+  "verified": true,
+  "other_limits": "Per-model limits in the Admin Panel",
+  "verify_at": "https://docs.mistral.ai/admin/billing-usage/usage-limits",
+  "status": "VERIFIED, with caveats",
+  "unverified_fields": [
+   "training on paid API use"
+  ]
  },
  {
   "provider": "github-models",
+  "plan": "free",
+  "plan_name": "Free",
   "model_pattern": "*",
   "rpm": null,
   "rpd": null,
@@ -546,10 +935,42 @@
    "https://docs.github.com/en/github-models/prototyping-with-ai-models"
   ],
   "checked": "2026-12-19",
-  "verified": true
+  "verified": true,
+  "verify_at": "https://blog.github.com/changelog/2026-07-30-github-models-is-now-retired/",
+  "page_date": "none shown",
+  "status": "VERIFIED (offer retired)"
+ },
+ {
+  "provider": "github-models",
+  "plan": "paid",
+  "plan_name": "Paid usage beyond free limits",
+  "model_pattern": "*",
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": false,
+  "trains_on_prompts": "unknown",
+  "privacy_note": "Service retired.",
+  "quirks": [
+   "GitHub Models fully retired 2026-07-30 (playground, catalog, inference API, BYOK). Do not offer."
+  ],
+  "recommended_params": {},
+  "source_urls": [
+   "https://blog.github.com/changelog/2026-07-30-github-models-is-now-retired/",
+   "https://docs.github.com/en/github-models/prototyping-with-ai-models"
+  ],
+  "checked": "2026-12-19",
+  "verified": true,
+  "verify_at": "https://blog.github.com/changelog/2026-07-30-github-models-is-now-retired/",
+  "page_date": "none shown",
+  "status": "VERIFIED (offer retired)"
  },
  {
   "provider": "aihorde",
+  "plan": "free",
   "model_pattern": "koboldcpp/*",
   "rpm": null,
   "rpd": null,
@@ -577,10 +998,15 @@
   "verified": false,
   "unverified_fields": [
    "FAQ is a third-party mirror; official privacy page text not retrievable"
-  ]
+  ],
+  "verify_at": "https://neura.market/directories/md-directory/faq-md-ai-horde-faq-monrbsqr",
+  "page_date": "none shown",
+  "status": "UNVERIFIED (secondary)"
  },
  {
   "provider": "sambanova",
+  "plan": "free",
+  "plan_name": "Free tier (no payment method)",
   "model_pattern": "gpt-oss-120b, gemma-4-31B-it",
   "rpm": 20,
   "rpd": 20,
@@ -590,7 +1016,7 @@
   "requires_key": true,
   "requires_card": false,
   "trains_on_prompts": "unknown",
-  "privacy_note": "Website privacy policy does not address API data; training stance not found.",
+  "privacy_note": "No statement on API data or training found in the docs or the website privacy policy.",
   "quirks": [
    "Free Tier applies when no payment method linked; Radar says $5 signup credit (30-day) - conflicting description",
    "context limits for free tier not stated"
@@ -601,10 +1027,43 @@
    "https://sambanova.ai/privacy-policy"
   ],
   "checked": "2026-12-19",
-  "verified": true
+  "verified": true,
+  "verify_at": "https://docs.sambanova.ai/docs/en/models/rate-limits",
+  "page_date": "none shown",
+  "status": "VERIFIED"
+ },
+ {
+  "rpm": 60,
+  "rpd": 12000,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "20M tokens per day across all models"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "sambanova",
+  "plan": "paid",
+  "plan_name": "Developer (payment method linked)",
+  "model_pattern": "gpt-oss-120b, gemma-4-31B-it",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "No statement on API data or training found.",
+  "source_urls": [
+   "https://docs.sambanova.ai/docs/en/models/rate-limits"
+  ],
+  "verified": true,
+  "other_limits": "20,000,000 tokens/day across all models",
+  "verify_at": "https://docs.sambanova.ai/docs/en/models/rate-limits",
+  "status": "VERIFIED"
  },
  {
   "provider": "chutes",
+  "plan": "free",
+  "plan_name": "Free",
   "model_pattern": "*",
   "rpm": null,
   "rpd": null,
@@ -616,17 +1075,24 @@
   "trains_on_prompts": "unknown",
   "privacy_note": "Free tier discontinued.",
   "quirks": [
-   "Chutes Early Access free perk (200 req/day) retired: TEE 2026-02-27, non-TEE 2026-03-15; subscription or $5 credit now"
+   "Chutes Early Access free perk (200 req/day) retired: TEE 2026-02-27, non-TEE 2026-03-15; subscription or $5 credit now",
+   "Starter guide (re-read 2026-12-19): an account, an API key and prepaid credits are needed before the first request"
   ],
   "recommended_params": {},
   "source_urls": [
-   "https://chutes.ai/news/community-announcement-february"
+   "https://chutes.ai/news/community-announcement-february",
+   "https://www.chutes.ai/docs/guides/starter-guide"
   ],
   "checked": "2026-12-19",
-  "verified": true
+  "verified": true,
+  "verify_at": "https://chutes.ai/news/community-announcement-february",
+  "page_date": "none shown",
+  "status": "VERIFIED (offer retired)"
  },
  {
   "provider": "cohere",
+  "plan": "free",
+  "plan_name": "Trial key",
   "model_pattern": "command-*",
   "rpm": 20,
   "rpd": null,
@@ -635,22 +1101,57 @@
   "tpd": null,
   "requires_key": true,
   "requires_card": false,
-  "trains_on_prompts": "unknown",
-  "privacy_note": "Trial keys not for production/commercial use (OmniRoute FREE_TIERS, secondary); training stance not checked.",
+  "trains_on_prompts": "depends",
+  "privacy_note": "Data usage policy: prompts and generations may be used to train Cohere models unless you switch it off under Settings > Data Controls. Trial keys fall under the Terms of Use and Privacy Policy, not the Enterprise Data Commitments.",
   "quirks": [
    "trial key: 1,000 API calls/month total",
    "chat 20 req/min; embed 2,000 inputs/min; rerank 10/min"
   ],
   "recommended_params": {},
   "source_urls": [
-   "https://docs.cohere.com/docs/rate-limits"
+   "https://docs.cohere.com/docs/rate-limits",
+   "https://cohere.com/data-usage-policy"
   ],
   "checked": "2026-12-19",
   "verified": true,
-  "other_limits": "1,000 calls/month"
+  "other_limits": "1,000 calls/month",
+  "verify_at": "https://docs.cohere.com/docs/rate-limits",
+  "page_date": "none shown",
+  "status": "VERIFIED"
+ },
+ {
+  "rpm": 500,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "newer Command A variants (Reasoning, Vision, Translate, A+): contact sales",
+   "embed 2,000 inputs/min, rerank 1,000/min"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "cohere",
+  "plan": "paid",
+  "plan_name": "Production key (card on file)",
+  "model_pattern": "command-a, command-r+, command-r, command-r7b",
+  "trains_on_prompts": "depends",
+  "privacy_note": "Enterprise Data Commitments cover paying SaaS customers; logged prompts and generations deleted after 30 days; training opt-out under Data Controls.",
+  "source_urls": [
+   "https://docs.cohere.com/docs/rate-limits",
+   "https://cohere.com/data-usage-policy"
+  ],
+  "verified": true,
+  "verify_at": "https://docs.cohere.com/docs/rate-limits",
+  "status": "VERIFIED"
  },
  {
   "provider": "zai",
+  "plan": "free",
+  "plan_name": "Free Flash models",
   "model_pattern": "glm-4.7-flash, glm-4.5-flash, glm-4.6v-flash",
   "rpm": null,
   "rpd": null,
@@ -659,24 +1160,30 @@
   "tpd": null,
   "requires_key": true,
   "requires_card": false,
-  "trains_on_prompts": true,
-  "privacy_note": "Radar marks Z.AI 'trains on prompts: yes' (not verified on provider site).",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "Conflict: Radar marks Z.AI as training on prompts; the Z.AI DPA for API customers says customer content 'is not saved on our servers' and limits processing to providing the API. Treat as may-train until resolved.",
   "quirks": [
    "listed as free price on pricing page; free concurrency limits not retrieved"
   ],
   "recommended_params": {},
   "source_urls": [
-   "https://docs.z.ai/guides/overview/pricing"
+   "https://docs.z.ai/guides/overview/pricing",
+   "https://docs.z.ai/legal-agreement/privacy-policy"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
-   "trains_on_prompts (Radar only)",
-   "rate limits"
-  ]
+   "rate limits (not published)",
+   "training (conflicting sources)"
+  ],
+  "verify_at": "https://docs.z.ai/guides/overview/pricing",
+  "page_date": "none shown",
+  "status": "conflicting"
  },
  {
   "provider": "xkiro",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free chat models",
   "rpm": null,
   "rpd": null,
@@ -692,17 +1199,22 @@
   ],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "1M tokens/day after Telegram verification; no card",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "plugsky",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "micro/lite",
   "rpm": null,
   "rpd": null,
@@ -716,17 +1228,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "rolling 5-hour allowance, account must be 24h old",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "zylo-api",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free models",
   "rpm": null,
   "rpd": null,
@@ -740,16 +1257,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "requesty",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free models",
   "rpm": null,
   "rpd": 200,
@@ -763,16 +1285,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "routeway",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free models",
   "rpm": null,
   "rpd": 200,
@@ -786,16 +1313,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "gitlawb",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "mimo-v2.6-pro",
   "rpm": null,
   "rpd": null,
@@ -809,17 +1341,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "30 requests per 5-hour window at zero balance; shared daily budget",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "onomeo",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free",
   "rpm": 12,
   "rpd": null,
@@ -833,17 +1370,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "30 calls per 5 hours per account; replies add 'via onomeo.com'",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "meldport",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free aliases",
   "rpm": null,
   "rpd": null,
@@ -857,17 +1399,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "3,000,000 tokens/month shared",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "dgrid",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free router",
   "rpm": 10,
   "rpd": 100,
@@ -881,17 +1428,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "1,000/day after >=$5 top-up; model varies per request",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "naga-ac",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free models",
   "rpm": null,
   "rpd": 100,
@@ -905,16 +1457,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "lucidity",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free aliases",
   "rpm": null,
   "rpd": 80,
@@ -928,17 +1485,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "Synth: no daily cap, 5 RPM",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "bazaarlink",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "auto:free",
   "rpm": null,
   "rpd": null,
@@ -952,17 +1514,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "no card",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "meganova-ai",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "eligible chat",
   "rpm": null,
   "rpd": 50,
@@ -976,16 +1543,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "kenari",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": ":free",
   "rpm": 5,
   "rpd": 50,
@@ -999,16 +1571,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "kiosapi",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free models",
   "rpm": null,
   "rpd": 50,
@@ -1022,16 +1599,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "septor",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free models",
   "rpm": null,
   "rpd": 50,
@@ -1045,16 +1627,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "free-ai",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "self-hosted models",
   "rpm": null,
   "rpd": null,
@@ -1068,17 +1655,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "1,000 API requests/month",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "sealion",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "SEA-LION models",
   "rpm": 10,
   "rpd": null,
@@ -1092,17 +1684,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "permanently free",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "anyapi",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free/basic models",
   "rpm": 100,
   "rpd": null,
@@ -1116,17 +1713,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "100,000 ANY tokens/day; no card",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "typhoon",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "*",
   "rpm": 200,
   "rpd": null,
@@ -1140,17 +1742,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "5 req/s",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "tokenharbor",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": ":free",
   "rpm": 60,
   "rpd": null,
@@ -1164,17 +1771,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "1,800 req/hour; prompts may be retained after opting in",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "navy",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free plan",
   "rpm": null,
   "rpd": null,
@@ -1188,17 +1800,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "Discord sign-in",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "nara",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "agnes-2.5-flash",
   "rpm": null,
   "rpd": null,
@@ -1212,17 +1829,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "Telegram link required; no card",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "aion",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free API tier",
   "rpm": null,
   "rpd": null,
@@ -1236,17 +1858,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "card verification required, not charged",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "scaleway",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "new serverless",
   "rpm": null,
   "rpd": null,
@@ -1260,17 +1887,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "1,000,000 tokens one-time per org; card required",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "vertex",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "gemini express mode",
   "rpm": null,
   "rpd": null,
@@ -1284,17 +1916,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "up to 90 days for new Google Cloud users, no billing info",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "byteplus",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "new accounts",
   "rpm": null,
   "rpd": null,
@@ -1308,17 +1945,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "500,000 tokens per model once; identity verification",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "bigmodel",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "free models",
   "rpm": null,
   "rpd": null,
@@ -1332,17 +1974,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "phone number required",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "duckduckgo-web",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "ddgw/*",
   "rpm": null,
   "rpd": null,
@@ -1356,16 +2003,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "kiro",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "kiro",
   "rpm": null,
   "rpd": null,
@@ -1379,17 +2031,22 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "other_limits": "50 credits/month; Kiro ToS prohibits third-party proxy use - avoid",
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "muse-spark-web",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "meta ai web",
   "rpm": null,
   "rpd": null,
@@ -1403,16 +2060,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "t3-web",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "t3.chat",
   "rpm": null,
   "rpd": null,
@@ -1426,16 +2088,21 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
-  ]
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
  },
  {
   "provider": "iflytek",
+  "plan": "free",
+  "plan_name": "Free offer listed by Radar",
   "model_pattern": "spark lite",
   "rpm": null,
   "rpd": null,
@@ -1449,12 +2116,203 @@
   "quirks": [],
   "recommended_params": {},
   "source_urls": [
-   "docs/radar-free-models.md (OmniRoute Radar catalog, 2026-12-18)"
+   "OmniRoute Radar catalog, read 2026-12-18"
   ],
   "checked": "2026-12-19",
   "verified": false,
   "unverified_fields": [
    "all fields stated by Radar/OmniRoute, not checked on provider site"
+  ],
+  "verify_at": "omniroute_radar_catalog (OmniRoute tool; no provider page checked)",
+  "page_date": "not applicable",
+  "status": "UNVERIFIED (Radar)"
+ },
+ {
+  "rpm": null,
+  "rpd": 1500,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": false,
+  "requires_card": true,
+  "quirks": [
+   "Standard 1,500 and Enterprise 2,000 requests per user per day, shared by agent mode and Gemini CLI",
+   "2 requests per second per user per project"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "2026-12-16",
+  "provider": "gemini-cli",
+  "plan": "paid",
+  "plan_name": "Gemini Code Assist Standard or Enterprise",
+  "model_pattern": "Gemini models chosen by Gemini CLI or agent mode",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "Governed by the Google Cloud terms and privacy notice (geminicli.com terms page). Training stance not read on a Google page.",
+  "source_urls": [
+   "https://docs.cloud.google.com/gemini/docs/quotas",
+   "https://geminicli.com/docs/resources/quota-and-pricing",
+   "https://geminicli.com/docs/resources/tos-privacy/"
+  ],
+  "verified": true,
+  "other_limits": "Enterprise: 2,000 requests/user/day",
+  "verify_at": "https://docs.cloud.google.com/gemini/docs/quotas",
+  "status": "VERIFIED, with caveats",
+  "unverified_fields": [
+   "training stance"
+  ]
+ },
+ {
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": false,
+  "quirks": [
+   "free users get no monthly credits; buy credits to use the router",
+   "the upstream provider is chosen per model; check its policy"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "huggingface",
+  "plan": "free",
+  "plan_name": "Free account",
+  "model_pattern": "Inference Providers router",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "Hugging Face: does not store request or response bodies and stores no user data for training; logs up to 30 days. Each upstream provider's own policy applies.",
+  "source_urls": [
+   "https://huggingface.co/docs/inference-providers/pricing",
+   "https://huggingface.co/docs/inference-providers/security"
+  ],
+  "verified": true,
+  "other_limits": "No included credits",
+  "verify_at": "https://huggingface.co/docs/inference-providers/pricing",
+  "status": "VERIFIED"
+ },
+ {
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "$2.00 of credits per month (PRO) or per seat (Team/Enterprise), then pay as you go"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "huggingface",
+  "plan": "bundled",
+  "plan_name": "PRO subscription, or Team/Enterprise seat",
+  "model_pattern": "Inference Providers router",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "As the free account; upstream provider policies apply.",
+  "source_urls": [
+   "https://huggingface.co/docs/inference-providers/pricing"
+  ],
+  "verified": true,
+  "other_limits": "$2.00 credits/month",
+  "verify_at": "https://huggingface.co/docs/inference-providers/pricing",
+  "status": "VERIFIED"
+ },
+ {
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "support article: no free trials; platform access needs a minimum $5 credit purchase",
+   "one model priced free in the serverless list; no limits published for it"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "together",
+  "plan": "free",
+  "plan_name": "No free tier",
+  "model_pattern": "Prism-ML/Ternary-Bonsai-27B (priced free)",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "Training stance not checked.",
+  "source_urls": [
+   "https://support.together.ai/articles/1862638756-changes-to-free-tier-and-billing-july-2025",
+   "https://docs.together.ai/docs/serverless/models.md"
+  ],
+  "verified": true,
+  "other_limits": "$5 minimum credit purchase",
+  "verify_at": "https://support.together.ai/articles/1862638756-changes-to-free-tier-and-billing-july-2025",
+  "status": "VERIFIED",
+  "unverified_fields": [
+   "training stance"
+  ]
+ },
+ {
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": false,
+  "quirks": [
+   "typically 1,000,000 tokens per model, 90 days, one time; not renewed",
+   "turn on 'Free Quota Only' or calls continue at pay-as-you-go prices; with it on, an exhausted quota returns HTTP 403 AllocationQuota.FreeTierOnly",
+   "other regions have no free quota"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "alibaba",
+  "plan": "free",
+  "plan_name": "Model Studio new-user quota (Singapore region)",
+  "model_pattern": "Qwen and other Model Studio models in Singapore",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "The quota page does not address data use.",
+  "source_urls": [
+   "https://www.alibabacloud.com/help/en/model-studio/new-free-quota.md"
+  ],
+  "verified": true,
+  "other_limits": "~1M tokens per model, 90 days, one-time",
+  "verify_at": "https://www.alibabacloud.com/help/en/model-studio/new-free-quota",
+  "status": "VERIFIED",
+  "unverified_fields": [
+   "training stance"
+  ]
+ },
+ {
+  "rpm": null,
+  "rpd": null,
+  "tpm": null,
+  "tph": null,
+  "tpd": null,
+  "requires_key": true,
+  "requires_card": true,
+  "quirks": [
+   "third-party guides report no published sign-up grant in 2026; the official pricing page was not read in this check"
+  ],
+  "recommended_params": {},
+  "checked": "2026-12-19",
+  "page_date": "none shown",
+  "provider": "deepseek",
+  "plan": "free",
+  "plan_name": "No published free API tier",
+  "model_pattern": "*",
+  "trains_on_prompts": "unknown",
+  "privacy_note": "Not checked on a DeepSeek page.",
+  "source_urls": [
+   "https://www.aifreeapi.com/en/posts/deepseek-free-credits"
+  ],
+  "verified": false,
+  "verify_at": "https://www.aifreeapi.com/en/posts/deepseek-free-credits",
+  "status": "UNVERIFIED (secondary)",
+  "unverified_fields": [
+   "everything (no provider page read)"
   ]
  }
 ]

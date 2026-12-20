@@ -5,13 +5,17 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { BRAND, brandModuleSource, copyLegal, copyWithBrand, ENV_SUFFIXES } from "../brand.mjs";
+import { BRAND, brandModuleSource, copyLegal, copyWithBrand, ENV_SUFFIXES, nameWithVersion, withVersion } from "../brand.mjs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { SETTINGS, envFromUserConfig, userConfigEntries } from "../settings.mjs";
 import { buildManifests as claudeCode } from "../claude-code/build.mjs";
 import { buildManifest as mcpb } from "../claude-desktop/build.mjs";
 import { buildPortableManifest } from "../agent-plugin/layout.mjs";
+import { buildManifests as antigravity } from "../antigravity/build.mjs";
+import buildClaudeCode from "../claude-code/build.mjs";
+import buildCodex from "../codex/build.mjs";
+import buildOpencode from "../opencode/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root), "utf8"));
@@ -26,7 +30,7 @@ test("brand.json holds the agreed names and texts", () => {
   assert.equal(BRAND.skillName, "oz-omniroute-guide");
   assert.equal(BRAND.localMarketplace, "omnizen-apps");
   assert.equal(BRAND.bundleFile, `${BRAND.bridgeName}.mjs`);
-  assert.deepEqual(BRAND.tools, { chat: "oz_chat", models: "oz_models", skillList: "oz_skill_list", skillRead: "oz_skill_read" });
+  assert.deepEqual(BRAND.tools, { chat: "oz_chat", models: "oz_models", skillList: "oz_skill_list", skillRead: "oz_skill_read", profile: "oz_profile", profileSet: "oz_profile_set", status: "oz_status", worklog: "oz_worklog", selftest: "oz_selftest" });
   assert.equal(BRAND.env.BASE_URL, "OZ_BASE_URL");
   assert.equal(BRAND.env.API_KEY, "OZ_API_KEY");
   assert.equal(BRAND.legacy, undefined);
@@ -60,7 +64,7 @@ test("package.json files agree with brand.json and with each other", () => {
     assert.equal(p.repository.url, `git+${BRAND.repository}.git`);
     assert.equal(p.bugs.url, `${BRAND.repository}/issues`);
   }
-  assert.equal(VERSION, "0.3.0");
+  assert.equal(VERSION, "0.3.3");
   assert.equal(json("plugins/opencode/plugin/package.json").version, VERSION);
   assert.equal(json("test/mock-server/package.json").version, VERSION);
   assert.match(rootPkg.scripts.build, new RegExp(`-w ${BRAND.bridgeName}\\b`));
@@ -105,7 +109,7 @@ test("Claude Code manifests: ids, author {name,url}, repository, no engines, use
   const main = v[BRAND.slug];
   assert.deepEqual(main.manifest.author, AUTHOR);
   assert.equal(main.manifest.displayName, BRAND.displayName);
-  assert.equal(main.manifest.description, BRAND.shortDescription);
+  assert.equal(main.manifest.description, withVersion(VERSION, BRAND.shortDescription));
   assert.equal(main.manifest.repository, BRAND.repository);
   assert.equal(main.manifest.engines, undefined);
   assert.deepEqual(Object.keys(main.manifest.userConfig).slice(0, 4), ["server_address", "api_key", "mcp_key", "manage_key"]);
@@ -119,9 +123,9 @@ test("Claude Code manifests: ids, author {name,url}, repository, no engines, use
 test("MCPB manifest: author {name,url}, skill shipped as docs, manage key field", () => {
   const m = mcpb(VERSION);
   assert.equal(m.name, BRAND.slug);
-  assert.equal(m.display_name, BRAND.displayName);
+  assert.equal(m.display_name, nameWithVersion(VERSION));
   assert.deepEqual(m.author, AUTHOR);
-  assert.equal(m.long_description, BRAND.longDescriptionMcpb);
+  assert.equal(m.long_description, `Version ${VERSION}\n\n${BRAND.longDescriptionMcpb}`);
   assert.equal(m.server.entry_point, `server/${BRAND.bundleFile}`);
   assert.deepEqual(Object.keys(m.user_config).slice(0, 4), ["server_address", "api_key", "mcp_key", "manage_key"]);
   assert.equal(m.user_config.manage_key.title, "Management key (optional)");
@@ -133,6 +137,39 @@ test("portable plugin.json: slug and author", () => {
   const p = buildPortableManifest(VERSION);
   assert.equal(p.name, BRAND.slug);
   assert.deepEqual(p.author, AUTHOR);
+});
+
+test("every package carries the same version, in its version field and at the start of its description", async () => {
+  const cc = claudeCode(VERSION);
+  const manifests = { claudeCode: cc[BRAND.slug].manifest, cowork: cc[BRAND.coworkSlug].manifest, mcpb: mcpb(VERSION), antigravity: antigravity(VERSION).plugin, portable: buildPortableManifest(VERSION) };
+  // Formats whose files are only written by build(): run it with a stand-in bundle.
+  const dir = mkdtempSync(join(tmpdir(), "ver-"));
+  const bundlePath = join(dir, "bundle.mjs");
+  writeFileSync(bundlePath, "");
+  const ctx = { root: fileURLToPath(root), bundlePath, skillDir: fileURLToPath(new URL(`skills/${BRAND.skillName}`, root)), version: VERSION };
+  await buildClaudeCode({ ...ctx, outDir: join(dir, "cc") });
+  await buildOpencode({ ...ctx, outDir: join(dir, "oc") });
+  manifests.opencode = JSON.parse(readFileSync(join(dir, "oc/plugin/package.json"), "utf8"));
+  for (const [name, m] of Object.entries(manifests)) {
+    assert.equal(m.version, VERSION, name);
+    assert.ok(m.description.startsWith(`v${VERSION} \u00b7 `), name);
+  }
+  // Apps that show only the name get the version there; Claude Code shows the version itself.
+  assert.equal(manifests.mcpb.display_name, `${BRAND.displayName} v${VERSION}`);
+  assert.equal(manifests.antigravity.displayName, `${BRAND.displayName} v${VERSION}`);
+  assert.equal(manifests.claudeCode.displayName, BRAND.displayName);
+  await buildCodex({ ...ctx, outDir: join(dir, "cx") });
+  assert.equal(JSON.parse(readFileSync(join(dir, "cx/.agents/plugins/marketplace.json"), "utf8")).interface.displayName, `${BRAND.displayName} v${VERSION}`);
+  for (const uc of [manifests.mcpb.user_config, manifests.claudeCode.userConfig]) {
+    assert.ok(Object.values(uc)[0].description.startsWith(`Version ${VERSION}. `));
+    assert.equal(Object.values(uc).filter((o) => o.description.includes(VERSION)).length, 1);
+  }
+  assert.ok(antigravity(VERSION).mcp.mcpServers[BRAND.serverKey].variables[0].description.startsWith(`Version ${VERSION}. `));
+  const market = JSON.parse(readFileSync(join(dir, "cc/.claude-plugin/marketplace.json"), "utf8"));
+  for (const d of [market.description, ...market.plugins.map((p) => p.description)]) assert.ok(d.startsWith(`v${VERSION} \u00b7 `), d);
+  const skill = readFileSync(new URL(`skills/${BRAND.skillName}/SKILL.md`, root), "utf8");
+  assert.ok(skill.includes(`version: "${VERSION}"`), "SKILL.md");
+  assert.ok(readFileSync(new URL("CHANGELOG.md", root), "utf8").includes(`\n## ${VERSION} - `), "CHANGELOG.md");
 });
 
 test("copyLegal puts LICENSE and THIRD-PARTY-NOTICES.md into a plugin folder", () => {
@@ -164,4 +201,11 @@ test("installers forward every setting the bridge reads (ENV_SUFFIXES matches pa
   const block = /export const ENV_SUFFIX = \{([\s\S]*?)\} as const;/.exec(src)[1];
   const bridge = [...block.matchAll(/:\s*"([A-Z_]+)"/g)].map((m) => m[1]);
   assert.deepEqual([...bridge, "CONFIG"].sort(), [...ENV_SUFFIXES].sort());
+});
+
+test("formats with URL fields say the URLs can be edited below", () => {
+  const entries = userConfigEntries();
+  const ids = Object.keys(entries);
+  assert.match(entries.server_address.description, /can be edited below/);
+  for (const id of ["proxy_url", "mcp_url", "sse_url"]) assert.ok(ids.indexOf(id) > ids.indexOf("server_address"), id);
 });

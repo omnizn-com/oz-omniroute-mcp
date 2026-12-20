@@ -30,4 +30,6 @@ export { runDoctor, formatReport, formatReportJson, type DoctorReport, type Chec
 export { fenceResult, redactResult, fenceId } from "./fence.js";
 export { runSetup, buildConfigFile, writeConfigFile, envLines, parseKeyLines } from "./setup.js";
 export * from "./limits.js";
+export * from "./tool-names.js";
+export { runSelftest, formatSelftest, type SelftestReport, type SelftestCheck } from "./selftest.js";
 export { VERSION } from "./version.js";

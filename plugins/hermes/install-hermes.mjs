@@ -62,10 +62,13 @@ export function findMarkers(lines) {
   return [starts[0], ends[0]];
 }
 
+/** True when the block itself brings the "mcp_servers:" key. Comments and blank lines before it do not count. */
+const bringsParent = (lines, [s, e]) => lines.slice(s + 1, e).find((l) => !blank(l))?.trim() === "mcp_servers:";
+
 /** Remove the block at mk. A `mcp_servers:` key the block created is kept when the user added servers below it. */
 function removeBlock(lines, mk) {
   let [s, e] = mk;
-  const created = lines[s + 1].trim() === "mcp_servers:";
+  const created = bringsParent(lines, mk);
   let n = e + 1;
   while (n < lines.length && blank(lines[n])) n++;
   if (created && n < lines.length && indentOf(lines[n]) > 0) {
@@ -79,7 +82,7 @@ function removeBlock(lines, mk) {
 /** Replace the block at mk by a fresh one of the same shape. */
 function replaceBlock(lines, mk, bundlePath) {
   const [s, e] = mk;
-  const created = lines[s + 1].trim() === "mcp_servers:";
+  const created = bringsParent(lines, mk);
   const indent = created ? 2 : indentOf(lines[s]) || 2;
   lines.splice(s, e - s + 1, ...buildBlock(bundlePath, { created, indent }));
 }
@@ -200,6 +203,7 @@ export function main(argv, log = console.log) {
     return 0;
   }
   if (!existsSync(srcBundle)) { log(`bundle not found at ${srcBundle}; run this script from the built plugin directory`); return 1; }
+  if (o.skill && !existsSync(srcSkill)) { log(`skill not found at ${srcSkill}; nothing was changed. Unzip the whole plugin folder and run this script from it, or pass --no-skill.`); return 1; }
   const r = mergeYaml(old, stable);
   if (r.action === "replaced-unmanaged" && !o.force) {
     log(`config.yaml (${cfg}) already has an mcp_servers.${KEY} entry that this installer did not write. Nothing was changed. Re-run with --force to replace it (a backup is kept), or rename yours.`);

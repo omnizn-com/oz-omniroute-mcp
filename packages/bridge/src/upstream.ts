@@ -335,26 +335,33 @@ export class UpstreamManager {
       const url = queue.shift()!;
       if (tried.has(url)) continue;
       tried.add(url);
+      let opened: UpstreamSession | undefined;
       try {
         // The hooks can fire before the connector returns (e.g. close during a failed
         // initialize), so they look the session up through a holder, not a const.
         const holder: { s?: UpstreamSession } = {};
         const session = await this.connector(url, this.opts.key, this.hooksFor(() => holder.s !== undefined && this.session === holder.s), this.connectTimeout);
         holder.s = session;
+        opened = session;
         this.session = session;
-        this.attempts.push({ url, ok: true });
         if (session.serverName === "omniroute") this.omniroute = true;
         this.serverName = session.serverName;
         this.serverVersion = session.serverVersion;
         this.lastError = undefined;
         this.lastErrorText = undefined;
-        this.retryCount = 0;
         this.connectMs = Date.now() - t0;
         log.info(`connected to ${url} (${session.serverName ?? "unknown server"} ${session.serverVersion ?? ""}, protocol ${session.protocolVersion ?? "?"})`);
         await this.loadTools();
+        this.attempts.push({ url, ok: true });
+        this.retryCount = 0;
         this.scheduleRefreshes();
         return;
       } catch (err) {
+        // A session whose tool list cannot be read is no use: drop it, so the next connect() starts again.
+        if (opened) {
+          if (this.session === opened) this.session = undefined;
+          void opened.close().catch(() => undefined);
+        }
         lastErr = err;
         const text = messageOf(err);
         this.attempts.push({ url, ok: false, error: text });

@@ -14,5 +14,5 @@ if (args.includes("--help")) {
 }
 const m = await startMockServer(opts);
 console.log(`mock OmniRoute listening on ${m.url} (transport ${opts.transport})`);
-console.log("keys: mock-manage-key (manage), mock-mcp-key (mcp:connect + read scopes), mock-proxy-key (models only)");
+console.log("keys: mock-manage-key (manage), mock-mcp-key (mcp:connect + read scopes), mock-proxy-key (chat and models), mock-chatonly-key (chat only)");
 process.on("SIGINT", () => void m.close().then(() => process.exit(0)));

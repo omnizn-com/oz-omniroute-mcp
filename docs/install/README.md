@@ -1,6 +1,6 @@
 # Install guides
 
-Each agent gets its own folder (or file) from the [Releases page](https://github.com/omnizn-com/oz-omniroute-mcp/releases), or from `dist/plugins/` after you build from source (`npm ci`, then `npm run build:plugins`; see [Contributing](/CONTRIBUTING.md)).
+Each agent gets its own folder (or file) from the [Releases page](https://github.com/omnizn-com/oz-omniroute-mcp/releases), or from `dist/plugins/` after you build from source (`npm ci`, then `npm run build:plugins`; see [Contributing](../../CONTRIBUTING.md)).
 
 | Agent | Guide | Download | How settings are entered |
 |---|---|---|---|
@@ -13,19 +13,20 @@ Each agent gets its own folder (or file) from the [Releases page](https://github
 | Hermes Agent | [hermes.md](hermes.md) | `oz-omniroute-hermes` | Run `setup` once, or `~/.hermes/.env` |
 | Other Agent Plugins 1.0 clients | [agent-plugin.md](agent-plugin.md) | `oz-omniroute-agent-plugin` | Run `setup` once |
 
-Check [Before you start](/README.md#before-you-start) first: OmniRoute must have MCP turned on, and remote access allowed if the agent runs on another machine.
+Check [Before you start](../../README.md#before-you-start) first: OmniRoute must have MCP turned on, and remote access allowed if the agent runs on another machine.
 
 ## The settings
 
 Every dialog and the `setup` command ask in this order:
 
 1. **Server address**: an IP, `IP:port`, host or URL, for example `192.168.1.10` or `https://gateway.example.com`. A bare host gets `http://` and port 20128. The API (`/v1`), MCP stream (`/api/mcp/stream`) and MCP SSE (`/api/mcp/sse`) URLs fill in from it.
-2. **API key**. See [API keys](/docs/API-KEYS.md).
+2. **API key**. See [API keys](../API-KEYS.md).
 3. **Separate MCP key** (optional). Leave blank to reuse the API key.
-4. **Management key** (optional). Leave blank unless you need the five management-only read tools.
-5. Optional: URL overrides, MCP transport mode (`auto`), tool profile (`read`), default model, fallback models.
+4. **Management key** (optional). Leave blank unless you need the five management-only read tools or full health details.
+5. **Provider plans** (optional, in the dialogs only). Elsewhere set `OZ_PROVIDER_PLANS`, or tell the agent your plans and it saves them. See [Provider plans](../configuration.md#provider-plans).
+6. Optional: URL overrides, MCP transport mode (`auto`), tool profile (`read`), default model, fallback models.
 
-The same settings as environment variables: `OZ_BASE_URL`, `OZ_API_KEY`, `OZ_MCP_KEY`, `OZ_MANAGE_KEY`, `OZ_TOOL_PROFILE`, `OZ_DEFAULT_MODEL`, `OZ_FALLBACK_MODELS`. The full list is in [Configuration](/docs/configuration.md).
+The same settings as environment variables: `OZ_BASE_URL`, `OZ_API_KEY`, `OZ_MCP_KEY`, `OZ_MANAGE_KEY`, `OZ_TOOL_PROFILE`, `OZ_DEFAULT_MODEL`, `OZ_FALLBACK_MODELS`, `OZ_PROVIDER_PLANS`. The full list is in [Configuration](../configuration.md).
 
 `setup` saves them in the config file:
 
@@ -44,4 +45,4 @@ node "<plugin folder>/server/oz-omniroute-mcp.mjs" doctor   # check the set-up
 node "<plugin folder>/server/oz-omniroute-mcp.mjs" help     # all commands and settings
 ```
 
-Use the full path in quotes. There is no global `oz-omniroute-mcp` command. If something fails, see [Troubleshooting](/docs/troubleshooting.md).
+Use the full path in quotes. There is no global `oz-omniroute-mcp` command. If something fails, see [Troubleshooting](../troubleshooting.md).

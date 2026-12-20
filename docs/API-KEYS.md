@@ -8,7 +8,7 @@ The plugin has three key settings. Most people need only the first.
 |---|---|---|---|
 | **API key** | `OZ_API_KEY` | Yes, unless your server accepts calls without a key | Chat and the model list (`/v1`), and OmniRoute's MCP tools |
 | **Separate MCP key** | `OZ_MCP_KEY` | Optional | MCP tools only. Leave it blank to reuse the API key. |
-| **Management key** | `OZ_MANAGE_KEY` | Optional, rarely | Five management-only read tools and `limits apply`. Nothing else. |
+| **Management key** | `OZ_MANAGE_KEY` | Optional, rarely | Five management-only read tools, the details in `omniroute_get_health`, and `limits apply`. Nothing else. |
 
 Never put a management key in the API key or MCP key field. An agent should not hold a key that can change your server. `doctor` warns when the API key or MCP key has management rights.
 
@@ -17,6 +17,7 @@ Never put a management key in the API key or MCP key field. An agent should not 
 No. On OmniRoute 3.8.55, a normal key with the `mcp:connect` scope and read scopes opens the MCP endpoint, and the same key works for `/v1`. The `manage` scope is needed only for:
 
 - `omniroute_list_combos`, `omniroute_check_quota`, `omniroute_cost_report`, `omniroute_radar_catalog` and `omniroute_cache_stats`. With any other key, OmniRoute answers "Invalid management token".
+- The resilience and rate-limit parts of `omniroute_get_health`. The tool works with any key, but without `manage` those parts show "Invalid management token" and the overall state can read `degraded`. That is a missing permission, not a server fault.
 - The management API, which `limits apply` uses to write free-tier limits to provider connections.
 
 If a key you were given has `manage` turned on, create a limited key as below and use that.
@@ -54,7 +55,7 @@ It reports which keys are set (never their values), whether chat, the model list
 
 ## Management key (optional)
 
-Fill this in only if you want the five management-only read tools above, or `limits apply`. Create it the same way with **manage** turned on. The plugin opens a separate session with it for those five read tools only. Write tools never use it.
+Fill this in only if you want the five management-only read tools above, full health details, or `limits apply`. Create it the same way with **manage** turned on. The plugin opens a separate session with it for those five read tools and `omniroute_get_health` only. Write tools never use it.
 
 ## Other proxies
 

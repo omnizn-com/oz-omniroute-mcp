@@ -5,7 +5,7 @@
  * request proves nothing about the key (and may cost money).
  */
 import { NEEDS_MANAGE_KEY, PROFILE_CLASSES, makeToolFilter, lookupTool, type Profile } from "./classify.js";
-import { BRAND, BRIDGE_NAME, CHAT_TOOL_NAME, HELP_URL, MODELS_TOOL_NAME } from "./brand.js";
+import { BRAND, BRIDGE_NAME, CHAT_TOOL_NAME, DISPLAY_NAME, HELP_URL, MODELS_TOOL_NAME } from "./brand.js";
 import { ENV, type LoadedConfig } from "./config.js";
 import { errorBodyText, readTextCapped, type FetchLike } from "./proxy.js";
 import { explainText, messageOf, resultText, statusOf, truncate } from "./errors.js";
@@ -253,7 +253,7 @@ export async function runDoctor(loaded: LoadedConfig, deps: DoctorDeps = {}): Pr
       checks.push({
         status: "info",
         name: "manage-only",
-        detail: `these read tools need the optional management key and fail without it (expected): ${manage.join(", ")}`,
+        detail: `these read tools need the optional management key and fail without it (expected): ${manage.join(", ")}. omniroute_get_health works, but its resilience and rate-limit details need that key too`,
       });
     }
     if (c.manageKey) checks.push(await checkManageKey(loaded, up.tools.map((t) => t.name), st, deps, timeoutMs));
@@ -300,7 +300,7 @@ async function checkManageKey(loaded: LoadedConfig, listed: string[], st: Awaite
     refreshDelaysMs: [],
     retryDelaysMs: [],
   });
-  const fix = `Check the management key (${ENV.manageKey}): it needs the "manage" scope. Leave it blank if you do not need ${[...NEEDS_MANAGE_KEY].join(", ")}.`;
+  const fix = `Check the management key (${ENV.manageKey}): it needs the "manage" scope. Leave it blank if you do not need ${[...NEEDS_MANAGE_KEY].join(", ")} or the details in omniroute_get_health.`;
   try {
     const r = await up.callTool(tool, {});
     if (r.isError) {
@@ -356,7 +356,7 @@ const ICON: Record<CheckStatus, string> = { ok: "OK  ", warn: "WARN", fail: "FAI
 
 export function formatReport(r: DoctorReport): string {
   const w = Math.max(...r.checks.map((c) => c.name.length), 5);
-  const lines = [`${BRIDGE_NAME} ${r.version} doctor`, ""];
+  const lines = [`${DISPLAY_NAME} v${r.version} (${BRIDGE_NAME}) doctor`, ""];
   for (const c of r.checks) lines.push(`${ICON[c.status]}  ${c.name.padEnd(w)}  ${c.detail}`);
   const fixes = r.checks.filter((c) => c.fix && c.status !== "ok" && c.status !== "info");
   if (fixes.length) {

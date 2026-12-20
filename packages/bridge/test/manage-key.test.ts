@@ -1,11 +1,11 @@
 /**
- * Optional management key: the five management-only read tools go through a separate
+ * Optional management key: the five management-only read tools, and health for its details, go through a separate
  * upstream session that uses it (opened on first use); every other tool keeps the MCP key.
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { Bridge } from "../src/server.js";
 import { loadConfig } from "../src/config.js";
-import { NEEDS_MANAGE_KEY, usesManageKey } from "../src/classify.js";
+import { NEEDS_MANAGE_KEY, PREFERS_MANAGE_KEY, usesManageKey } from "../src/classify.js";
 import { UpstreamManager } from "../src/upstream.js";
 import { BASE, SSE, STREAM, fakeServer, manualScheduler, probeWith, tool } from "./fakes.js";
 import { startMockServer, type MockServer } from "../../../test/mock-server/src/index.js";
@@ -33,13 +33,14 @@ function upstreamWith(s: ReturnType<typeof fakeServer>, key: string) {
   });
 }
 
-const TOOLS = [tool("omniroute_get_health"), tool("omniroute_list_combos"), tool("omniroute_check_quota"), tool("omniroute_cache_stats"), tool("omniroute_cache_flush")];
+const TOOLS = [tool("omniroute_get_health"), tool("omniroute_explain_route"), tool("omniroute_list_combos"), tool("omniroute_check_quota"), tool("omniroute_cache_stats"), tool("omniroute_cache_flush")];
 
 describe("management-key routing (fakes)", () => {
-  it("the allowlist is the five read tools", () => {
+  it("the allowlist is the five read tools and health", () => {
     expect([...NEEDS_MANAGE_KEY].sort()).toEqual(["omniroute_cache_stats", "omniroute_check_quota", "omniroute_cost_report", "omniroute_list_combos", "omniroute_radar_catalog"]);
-    for (const n of NEEDS_MANAGE_KEY) expect(usesManageKey(n)).toBe(true);
-    for (const n of ["omniroute_cache_flush", "omniroute_get_health", "omniroute_switch_combo", "oz_chat"]) expect(usesManageKey(n)).toBe(false);
+    expect([...PREFERS_MANAGE_KEY]).toEqual(["omniroute_get_health"]);
+    for (const n of [...NEEDS_MANAGE_KEY, ...PREFERS_MANAGE_KEY]) expect(usesManageKey(n)).toBe(true);
+    for (const n of ["omniroute_cache_flush", "omniroute_best_combo_for_task", "omniroute_switch_combo", "oz_chat"]) expect(usesManageKey(n)).toBe(false);
   });
 
   it("only manage-only read tools use the management session, which opens on first use", async () => {
@@ -53,13 +54,14 @@ describe("management-key routing (fakes)", () => {
     expect(b.instructions()).toMatch(/run with the user's management key/);
     await b.listTools();
     expect(manage.state.connects).toEqual([]); // lazy
-    expect(text(await b.callTool("omniroute_get_health", {}))).toBe("ok omniroute_get_health s1");
+    expect(text(await b.callTool("omniroute_explain_route", {}))).toBe("ok omniroute_explain_route s1");
     expect(manage.state.connects).toEqual([]);
     expect(text(await b.callTool("omniroute_list_combos", {}))).toBe("managed omniroute_list_combos");
     expect(text(await b.callTool("omniroute_cache_stats", {}))).toBe("managed omniroute_cache_stats");
+    expect(text(await b.callTool("omniroute_get_health", {}))).toBe("managed omniroute_get_health");
     expect(manage.state.sessions).toBe(1);
-    expect(manage.state.calls.map((c) => c.name)).toEqual(["omniroute_list_combos", "omniroute_cache_stats"]);
-    expect(main.state.calls.map((c) => c.name)).toEqual(["omniroute_get_health"]);
+    expect(manage.state.calls.map((c) => c.name)).toEqual(["omniroute_list_combos", "omniroute_cache_stats", "omniroute_get_health"]);
+    expect(main.state.calls.map((c) => c.name)).toEqual(["omniroute_explain_route"]);
   });
 
   it("the profile and deny globs still apply; write tools never get the management key", async () => {
@@ -83,6 +85,10 @@ describe("management-key routing (fakes)", () => {
     const b = new Bridge(cfg({ [E("API_KEY")]: "pk" }), { upstream: upstreamWith(main, "pk") });
     expect(b.manageUpstream).toBeUndefined();
     expect(b.instructions()).toMatch(/need the optional management key/);
+    expect(text(await b.callTool("omniroute_list_combos", {}))).toMatch(/Invalid management token/);
+    const before = main.state.calls.length;
+    await b.callTool("omniroute_get_health", {});
+    expect(main.state.calls.slice(before).map((c) => c.name)).toEqual(["omniroute_get_health"]);
     const r = await b.callTool("omniroute_list_combos", {});
     expect(r.isError).toBe(true);
     expect(text(r)).toMatch(/optional "Management key".*OZ_MANAGE_KEY.*never for write tools/);
@@ -136,7 +142,7 @@ describe("management-key routing (mock OmniRoute server)", () => {
     return b;
   }
 
-  it("API key for everything; management key only for the manage-only read tools", async () => {
+  it("API key for everything; management key only for the manage-only read tools and health", async () => {
     m = await startMockServer();
     const b = bridgeFor(m, { [E("API_KEY")]: "mock-mcp-key", [E("MANAGE_KEY")]: "mock-manage-key", [E("TOOL_PROFILE")]: "read" });
     const names = (await b.listTools()).map((t) => t.name);
@@ -146,11 +152,14 @@ describe("management-key routing (mock OmniRoute server)", () => {
     const combos = await b.callTool("omniroute_list_combos", {});
     expect(combos.isError).toBeFalsy();
     expect(text(combos)).toMatch(/"tool":"omniroute_list_combos"/);
-    expect(callsWith(m, "omniroute_get_health")).toEqual(["Bearer mock-mcp-key"]);
+    const route = await b.callTool("omniroute_explain_route", {});
+    expect(text(route)).toMatch(/omniroute_explain_route/);
+    expect(callsWith(m, "omniroute_explain_route")).toEqual(["Bearer mock-mcp-key"]);
+    expect(callsWith(m, "omniroute_get_health")).toEqual(["Bearer mock-manage-key"]);
     expect(callsWith(m, "omniroute_list_combos")).toEqual(["Bearer mock-manage-key"]);
-    // The management session sent no tool calls besides the manage-only one.
+    // The management session sent no other tool calls.
     const manageCalls = m.requests.filter((r) => authOf(r) === "Bearer mock-manage-key" && r.body?.method === "tools/call").map((r) => r.body.params.name);
-    expect(manageCalls).toEqual(["omniroute_list_combos"]);
+    expect(manageCalls).toEqual(["omniroute_get_health", "omniroute_list_combos"]);
   });
 
   it("without a management key the server refuses and the bridge explains", async () => {
@@ -179,6 +188,6 @@ describe("management-key routing (mock OmniRoute server)", () => {
     expect(text(r)).toMatch(/with the management key/);
     expect(text(r)).toMatch(/OZ_MANAGE_KEY/);
     expect(text(r)).not.toContain("not-a-real-key");
-    expect((await b.callTool("omniroute_get_health", {})).isError).toBeFalsy();
+    expect((await b.callTool("omniroute_agent_skills_list", {})).isError).toBeFalsy();
   });
 });

@@ -1,5 +1,5 @@
 {
-  "_comment": "Every product name and description used by the bridge, the plugin builders, the installers, the tests and the build output. Change names here only: packages/bridge/src/brand.ts and plugins/brand.mjs read this file, and the bridge bundle inlines it at build time. Bridge tool names are toolPrefix + chat|models|skill_list|skill_read. The upstream server's own tool names (omniroute_get_health and the rest) belong to OmniRoute and are not listed here.",
+  "_comment": "Every product name and description used by the bridge, the plugin builders, the installers, the tests and the build output. Change names here only: packages/bridge/src/brand.ts and plugins/brand.mjs read this file, and the bridge bundle inlines it at build time. Bridge tool names are toolPrefix + a name from packages/bridge/src/tool-names.ts. The upstream server's own tool names (omniroute_get_health and the rest) belong to OmniRoute and are not listed here.",
   "displayName": "OZ OmniRoute MCP Client",
   "slug": "oz-omniroute",
   "bridgeName": "oz-omniroute-mcp",

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { VERSION } from "../src/version.js";
 import { Bridge, buildInstructions, cleanSchema, createServer } from "../src/server.js";
 import { loadConfig } from "../src/config.js";
 import { UpstreamManager } from "../src/upstream.js";
@@ -42,7 +43,7 @@ describe("Bridge tools/list", () => {
     const b = new Bridge(cfg({ [E("MCP_KEY")]: "k" }), { upstream: upstreamWith(s) });
     const tools = await b.listTools();
     const names = tools.map((t) => t.name);
-    expect(names).toEqual(["omniroute_get_health", "omniroute_list_combos", "oz_chat", "oz_models"]);
+    expect(names).toEqual(["omniroute_get_health", "omniroute_list_combos", "oz_chat", "oz_models", "oz_profile", "oz_profile_set", "oz_worklog", "oz_status", "oz_selftest"]);
     const h = tools[0];
     expect("$schema" in h.inputSchema).toBe(false);
     expect((h.inputSchema as Record<string, unknown>).additionalProperties).toBe(false);
@@ -54,7 +55,7 @@ describe("Bridge tools/list", () => {
     const s = fakeServer({ tools: INV });
     const b = new Bridge(cfg({ [E("MCP_KEY")]: "k", [E("TOOL_PROFILE")]: "full", [E("STRIP_ADDITIONAL_PROPERTIES")]: "1", [E("TOOL_DENY")]: "oz_chat" }), { upstream: upstreamWith(s) });
     const tools = await b.listTools();
-    expect(tools.map((t) => t.name)).toEqual([...INV.map((t) => t.name), "oz_models"]);
+    expect(tools.map((t) => t.name)).toEqual([...INV.map((t) => t.name), "oz_models", "oz_profile", "oz_profile_set", "oz_worklog", "oz_status", "oz_selftest"]);
     expect("additionalProperties" in tools[0].inputSchema).toBe(false);
     expect(tools.find((t) => t.name === "omniroute_cache_flush")?.annotations?.destructiveHint).toBe(true);
     expect(tools.find((t) => t.name === "omniroute_pick_fastest_model")?.annotations?.readOnlyHint).toBe(false);
@@ -63,7 +64,7 @@ describe("Bridge tools/list", () => {
   it("without an MCP key only proxy tools are served", async () => {
     const b = new Bridge(cfg({}));
     expect(b.upstream).toBeUndefined();
-    expect((await b.listTools()).map((t) => t.name)).toEqual(["oz_chat", "oz_models"]);
+    expect((await b.listTools()).map((t) => t.name)).toEqual(["oz_chat", "oz_models", "oz_profile", "oz_profile_set", "oz_worklog", "oz_status", "oz_selftest"]);
     const r = await b.callTool("omniroute_get_health", {});
     expect(r.isError).toBe(true);
     expect((r.content[0] as { text: string }).text).toMatch(/OZ_MCP_KEY/);
@@ -81,10 +82,10 @@ describe("Bridge tools/list", () => {
     expect(sep.manageUpstream!.opts.refreshDelaysMs).toEqual([]);
   });
 
-  it("without any address there are no tools and calls explain setup", async () => {
+  it("without any address only oz_status is listed and calls explain setup", async () => {
     const l = loadConfig({ env: {}, configPath: "/none", readFile: () => undefined });
     const b = new Bridge(l);
-    expect(await b.listTools()).toEqual([]);
+    expect((await b.listTools()).map((t) => t.name)).toEqual(["oz_status", "oz_selftest"]);
     const r = await b.callTool("oz_chat", { prompt: "x" });
     expect((r.content[0] as { text: string }).text).toMatch(/proxy URL is not configured/);
   });
@@ -92,9 +93,10 @@ describe("Bridge tools/list", () => {
   it("answers with bridge tools when upstream is down", async () => {
     const s = fakeServer({ connect: { [STREAM]: new TypeError("fetch failed"), [SSE]: new TypeError("fetch failed") } });
     const b = new Bridge(cfg({ [E("MCP_KEY")]: "k" }), { upstream: upstreamWith(s) });
-    expect((await b.listTools()).map((t) => t.name)).toEqual(["oz_chat", "oz_models"]);
+    expect((await b.listTools()).map((t) => t.name)).toEqual(["oz_chat", "oz_models", "oz_profile", "oz_profile_set", "oz_worklog", "oz_status", "oz_selftest"]);
     const r = await b.callTool("omniroute_get_health", {});
     expect((r.content[0] as { text: string }).text).toMatch(/Could not connect/);
+    expect((r.content[0] as { text: string }).text).toMatch(/oz_status/);
   });
 });
 
@@ -132,7 +134,9 @@ describe("Bridge tools/call", () => {
     const b = new Bridge(cfg({ [E("API_KEY")]: "pk", [E("DEFAULT_MODEL")]: "def", [E("FALLBACK_MODELS")]: "fb" }), { fetch: f });
     const r = await b.callTool("oz_chat", { prompt: "hi", system: "be brief" });
     expect(r.isError).toBeUndefined();
-    const text = (r.content[0] as { text: string }).text;
+    expect((r.content[0] as { text: string }).text).toMatch(/comes from another model/);
+    expect((r.content[2] as { text: string }).text).toMatch(/end of untrusted content/);
+    const text = (r.content[1] as { text: string }).text;
     expect(text).toMatch(/^deep/);
     expect(text).toMatch(/model: fb/);
     expect(text).toMatch(/def: http-error 503/);
@@ -194,6 +198,8 @@ describe("MCP wiring", () => {
 describe("instructions and schema cleaning", () => {
   it("first 512 chars are self-contained", () => {
     const t = buildInstructions("read", true, true);
+    expect(t).toContain(`v${VERSION}.`);
+    expect(buildInstructions("read", true, true, undefined, true, true).length).toBeLessThanOrEqual(512);
     expect(t.length).toBeLessThanOrEqual(512);
     expect(t).toMatch(/oz-omniroute-guide/);
   });

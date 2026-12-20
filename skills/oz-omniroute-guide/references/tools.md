@@ -26,8 +26,8 @@ Rule used: anything that changes state is not read, even if its scope says `read
 - The bridge uses up to three keys, all set by the user in the plugin settings (details: [API keys](https://github.com/omnizn-com/oz-omniroute-mcp/blob/main/docs/API-KEYS.md)):
   - **API key**: chat and `/v1/models`, and also the MCP tools unless a separate MCP key is set. Created in the OmniRoute dashboard under API Keys with `mcp:connect` plus the `read:*` scopes; not a manage key.
   - **Separate MCP key** (optional): used for the MCP tools instead of the API key.
-  - **Management key** (optional): used only for the five management-only read tools below and for the bridge's `limits apply` command, through a separate session. Never used for write tools.
-- Five read tools need a **manage** key and return 403 "Invalid management token" on a limited key: `omniroute_list_combos`, `omniroute_check_quota`, `omniroute_cost_report`, `omniroute_radar_catalog`, `omniroute_cache_stats`. With the optional management key set, the bridge routes exactly these five through it (still subject to the tool profile and allow/deny lists); without it the bridge explains. Never ask the user for a key in chat.
+  - **Management key** (optional): used only for the five management-only read tools below, for `omniroute_get_health` (its details need it) and for the bridge's `limits apply` command, through a separate session. Never used for write tools.
+- Five read tools need a **manage** key and return 403 "Invalid management token" on a limited key: `omniroute_list_combos`, `omniroute_check_quota`, `omniroute_cost_report`, `omniroute_radar_catalog`, `omniroute_cache_stats`. With the optional management key set, the bridge routes these five and `omniroute_get_health` through it (still subject to the tool profile and allow/deny lists); without it the bridge explains. Never ask the user for a key in chat.
 - `tools/list` shows tools the key cannot call; a listed tool is not proof you may call it.
 - Some tools (the `skill_*` runners) load minutes after a server restart and appear only after a reconnect.
 
@@ -37,6 +37,12 @@ Rule used: anything that changes state is not read, even if its scope says `read
 |---|---|---|---|
 | `oz_chat` | execute | API key | Chat completion through `/v1/chat/completions`. Params `model`, `messages` or `prompt`, `max_tokens`, `reasoning_effort`. Long timeout; falls back through the configured fallback models and reports which one failed; returns `content` and `reasoning_content`. |
 | `oz_models` | read | API key | Lists `/v1/models` for this key. Counts differ per key. |
+| `oz_status` | read | none of its own | Connection report: plugin version, server address and the proxy/MCP URLs in use, which keys are set (never their values), `/v1/models` result, the last MCP connect result with the fix, gateway tool counts. Listed in every tool profile, also when the address is wrong or MCP failed. `reconnect: true` retries MCP now. |
+| `oz_chat` files and conversations | local files | none | `input_files` reads text files and `output_file` writes the reply, only inside the project folder or the folders in `OZ_FILE_ROOTS`. The contents go to the model's provider. `conversation_id` continues a chat and sends its history again; `end: true` clears it. |
+| `oz_profile`, `oz_profile_set` | read / local file | none | Show the user's plan per provider; save a plan the user stated. |
+| `oz_skill_list`, `oz_skill_read` | read | read:local-corpus | List the skills installed on the server; read a skill's text and linked files. |
+| `oz_worklog` | local write | none | `append`, `read` or `list` work logs in the project's `.oz-work/` folder. Removes key-like text. Never touches the server, so every profile except `none` has it. |
+| `oz_selftest` | execute | API key | One PASS, FAIL or SKIP line per feature, with the fix for each failure. Sends one short prompt to one model. Listed in every tool profile. |
 
 ## Untrusted output
 

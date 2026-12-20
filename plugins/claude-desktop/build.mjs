@@ -3,7 +3,7 @@
 import { cpSync, mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { join, dirname } from "node:path";
-import { BRAND, copyLegal } from "../brand.mjs";
+import { BRAND, copyLegal, nameWithVersion, withVersion } from "../brand.mjs";
 import { SETTINGS, userConfigEntries } from "../settings.mjs";
 
 const wj = (p, o) => writeFileSync(p, JSON.stringify(o, null, 2) + "\n");
@@ -12,10 +12,11 @@ export function buildManifest(version) {
   return {
     manifest_version: "0.3",
     name: BRAND.slug,
-    display_name: BRAND.displayName,
+    // Claude Desktop's lists and settings screen show this name only, not version or description.
+    display_name: nameWithVersion(version),
     version,
-    description: BRAND.shortDescription,
-    long_description: BRAND.longDescriptionMcpb,
+    description: withVersion(version, BRAND.shortDescription),
+    long_description: `Version ${version}\n\n${BRAND.longDescriptionMcpb}`,
     author: { name: BRAND.author.name, url: BRAND.author.url },
     license: BRAND.license,
     homepage: BRAND.homepage,
@@ -31,7 +32,7 @@ export function buildManifest(version) {
         env: Object.fromEntries(SETTINGS.map((s) => [s.env, "${user_config." + s.id + "}"])),
       },
     },
-    user_config: userConfigEntries(),
+    user_config: userConfigEntries(version),
     compatibility: { platforms: ["darwin", "win32", "linux"], runtimes: { node: ">=20.0.0" } },
   };
 }
@@ -52,6 +53,10 @@ export default async function build({ root, bundlePath, skillDir, outDir, versio
   const win = process.platform === "win32";
   const q = (a) => (win && /[\s"&^|<>]/.test(a) ? `"${a.replace(/"/g, '""')}"` : a);
   const run = (args) => execFileSync(win ? "npx.cmd" : "npx", ["-y", "@anthropic-ai/mcpb", ...args].map(q), { stdio: "inherit", cwd: root, shell: win });
-  try { run(["validate", join(outDir, "manifest.json")]); run(["pack", outDir, out]); console.log("packed", out); }
-  catch (e) { console.warn("mcpb pack skipped:", e.message, "\nRun: npx -y @anthropic-ai/mcpb pack", outDir, out); }
+  // No mcpb tool (offline, for example) only skips the packing. A manifest it rejects fails the build.
+  try { run(["--version"]); }
+  catch (e) { console.warn("mcpb pack skipped:", e.message, "\nRun: npx -y @anthropic-ai/mcpb pack", outDir, out); return; }
+  run(["validate", join(outDir, "manifest.json")]);
+  run(["pack", outDir, out]);
+  console.log("packed", out);
 }

@@ -2,7 +2,7 @@
  * Bridge tools that use the OpenAI-compatible proxy (`{proxyUrl}` = …/v1):
  * The chat and models bridge tools. Work with any OpenAI-compatible server.
  */
-import { HttpError, isTimeout, messageOf, truncate } from "./errors.js";
+import { HttpError, isTimeout, messageOf, providerRejected, truncate } from "./errors.js";
 import { MODELS_TOOL_NAME, envName } from "./brand.js";
 
 export type FetchLike = typeof fetch;
@@ -107,6 +107,8 @@ export interface ChatOutcome {
   usage?: ParsedChat["usage"];
   /** Routing, cost and cache details from the server's response headers ("name: value"), when it sends any. */
   routeInfo?: string[];
+  /** Set when OmniRoute's emergency fallback answered with another model than the one asked for. */
+  substitutedBy?: string;
   attempts: Attempt[];
   /** Models not tried because the overall chat budget was spent. */
   notTried?: string[];
@@ -143,10 +145,10 @@ export function modelOrder(requested: string | undefined, defaultModel: string |
   return out;
 }
 
-/** Failures worth trying the next model for: timeouts, network, 404 (unknown model), 408, 429, 5xx, empty answers. */
+/** Failures worth trying the next model for: timeouts, network, 404 (unknown model), 408, 429, 5xx, a provider that rejected the call, empty answers. */
 export function isRetryable(a: Attempt): boolean {
   if (a.outcome === "timeout" || a.outcome === "network-error" || a.outcome === "empty") return true;
-  if (a.outcome === "http-error" && a.status !== undefined) return a.status >= 500 || a.status === 404 || a.status === 408 || a.status === 429;
+  if (a.outcome === "http-error" && a.status !== undefined) return a.status >= 500 || a.status === 404 || a.status === 408 || a.status === 429 || providerRejected(a);
   return false;
 }
 
@@ -205,7 +207,7 @@ export async function chatWithFallback(opts: ChatOptions): Promise<ChatOutcome> 
       }
       let p = parseChatResponse(json);
       // Reasoning models (e.g. gpt-oss on Groq) can spend the whole max_tokens on reasoning and
-      // stop with finish_reason "length" and no reply (live test 2026-12-19). Retry the same model
+      // stop with finish_reason "length" and no reply. Retry the same model
       // once with more room and low effort before falling back to the reasoning text.
       // The retry counts against the budget too; skipped when too little is left.
       if (p.content === undefined && p.finishReason === "length") {
@@ -220,6 +222,7 @@ export async function chatWithFallback(opts: ChatOptions): Promise<ChatOutcome> 
       }
       attempts.push({ model, outcome: "answered", ms: now() - t0 });
       const routeInfo = routeHeaders(res.headers);
+      const substitutedBy = emergencyFallback(res.headers);
       return {
         ok: true,
         text: answer,
@@ -229,6 +232,7 @@ export async function chatWithFallback(opts: ChatOptions): Promise<ChatOutcome> 
         finishReason: p.finishReason,
         usage: p.usage,
         ...(routeInfo.length ? { routeInfo } : {}),
+        ...(substitutedBy ? { substitutedBy } : {}),
         attempts,
       };
     } catch (err) {
@@ -287,6 +291,22 @@ export function routeHeaders(h: Headers | undefined): string[] {
   return out;
 }
 
+/**
+ * OmniRoute can answer with another model when the requested one fails. It says so only in a header:
+ * "x-omniroute-emergency-fallback: from=<provider/model>; to=<provider/model>" (seen on 3.8.55).
+ * Returns the model that answered.
+ */
+export function emergencyFallback(h: Headers | undefined): string | undefined {
+  const v = h?.get?.("x-omniroute-emergency-fallback")?.replace(/[^\x20-\x7e]/g, "").trim();
+  if (!v) return undefined;
+  return truncate(/(?:^|;)\s*to=([^;]+)/i.exec(v)?.[1].trim() || "another model", 120);
+}
+
+/** The sentence about a substitution, or "" when the requested model answered. */
+export function substitutionNote(o: ChatOutcome): string {
+  return o.substitutedBy ? `Requested ${o.requestedModel} failed on the server; OmniRoute served ${o.substitutedBy} instead.` : "";
+}
+
 function stripUndefined<T extends object>(o: T): Partial<T> {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
 }
@@ -322,7 +342,8 @@ export function formatChatOutcome(o: ChatOutcome): string {
   if (o.usage?.total_tokens) meta.push(`tokens: ${o.usage.total_tokens}`);
   if (o.routeInfo?.length) meta.push(`server: ${o.routeInfo.join("; ")}`);
   if (o.attempts.length > 1) meta.push(`tried: ${tried}`);
-  return `${o.text}\n\n---\n[${meta.join(" | ")}]`;
+  const swapped = substitutionNote(o);
+  return `${swapped ? `${swapped}\n\n` : ""}${o.text}\n\n---\n[${meta.join(" | ")}]`;
 }
 
 export interface ModelEntry {

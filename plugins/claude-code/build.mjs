@@ -4,13 +4,31 @@
 //                   when an option has no default and never prompts); settings come
 //                   from the bridge config file (`<bridge> setup`) or env.
 // Output: <outDir>/.claude-plugin/marketplace.json, <outDir>/plugins/{<slug>,<slug>-cowork}
-import { cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { BRAND, copyLegal } from "../brand.mjs";
+import { BRAND, copyLegal, withVersion } from "../brand.mjs";
 import { envFromUserConfig, userConfigEntries } from "../settings.mjs";
 
 const serve = [`\${CLAUDE_PLUGIN_ROOT}/server/${BRAND.bundleFile}`, "serve"];
 const wj = (p, o) => writeFileSync(p, JSON.stringify(o, null, 2) + "\n");
+
+/** Name Claude Code gives a plugin's MCP tool: mcp__plugin_<plugin>_<server>__<tool>. */
+export const mcpToolName = (plugin, tool) => `mcp__plugin_${plugin}_${BRAND.serverKey}__${tool}`;
+
+/** Tools of the task-owner subagent: no shell, and none of the gateway's own tools. */
+const AGENT_TOOLS = ["chat", "models", "profile", "worklog", "status"];
+
+/** The subagent and slash command with this variant's tool names filled in. */
+export function renderTemplate(file, plugin) {
+  const names = Object.fromEntries(Object.entries(BRAND.tools).map(([k, t]) => [k, mcpToolName(plugin, t)]));
+  const values = { ...names, TOOLS: AGENT_TOOLS.map((k) => names[k]).join(", "), SKILL: `${plugin}:${BRAND.skillName}` };
+  return readFileSync(new URL(`./templates/${file}`, import.meta.url), "utf8")
+    .replace(/\r\n/g, "\n")
+    .replace(/\{\{(\w+)\}\}/g, (_, k) => {
+      if (!(k in values)) throw new Error(`${file}: unknown placeholder ${k}`);
+      return values[k];
+    });
+}
 
 export function buildManifests(version) {
   const common = {
@@ -23,7 +41,7 @@ export function buildManifests(version) {
   };
   return {
     [BRAND.slug]: {
-      manifest: { name: BRAND.slug, displayName: BRAND.displayName, description: BRAND.shortDescription, ...common, userConfig: userConfigEntries() },
+      manifest: { name: BRAND.slug, displayName: BRAND.displayName, description: withVersion(version, BRAND.shortDescription), ...common, userConfig: userConfigEntries(version) },
       mcp: { mcpServers: { [BRAND.serverKey]: { command: "node", args: serve, env: envFromUserConfig() } } },
       readme: `Claude Code variant. When you enable it, Claude Code asks for the settings. Guide: ${BRAND.docsUrl}/install/claude-code.md`,
     },
@@ -31,7 +49,7 @@ export function buildManifests(version) {
       manifest: {
         name: BRAND.coworkSlug,
         displayName: `${BRAND.displayName} (Cowork)`,
-        description: `${BRAND.shortDescription} Cowork does not prompt for plugin settings: configure once with \`node server/${BRAND.bundleFile} setup\`.`,
+        description: withVersion(version, `${BRAND.shortDescription} Cowork does not prompt for plugin settings: configure once with \`node server/${BRAND.bundleFile} setup\`.`),
         ...common,
       },
       mcp: { mcpServers: { [BRAND.serverKey]: { command: "node", args: serve } } },
@@ -52,16 +70,20 @@ export default async function build({ bundlePath, skillDir, outDir, version }) {
     wj(join(d, ".mcp.json"), v.mcp);
     cpSync(bundlePath, join(d, "server", BRAND.bundleFile));
     cpSync(skillDir, join(d, "skills", BRAND.skillName), { recursive: true });
+    mkdirSync(join(d, "agents"), { recursive: true });
+    mkdirSync(join(d, "commands"), { recursive: true });
+    writeFileSync(join(d, "agents/gateway-task-owner.md"), renderTemplate("gateway-task-owner.md", name));
+    writeFileSync(join(d, "commands/selftest.md"), renderTemplate("selftest.md", name));
     copyLegal(d);
     writeFileSync(
       join(d, "README.md"),
-      `# ${v.manifest.displayName}\n\nMade by ${BRAND.authorString}.\n\n${BRAND.longDescription}\n\n${v.readme}\n\nTo check the set-up: \`node server/${BRAND.bundleFile} doctor\`.\n\nLicense: MIT (LICENSE). Third-party notices: THIRD-PARTY-NOTICES.md.\n`,
+      `# ${v.manifest.displayName}\n\nVersion ${version}. Made by ${BRAND.authorString}.\n\n${BRAND.longDescription}\n\n${v.readme}\n\nTo check the set-up: type \`/${name}:selftest\`, or run \`node server/${BRAND.bundleFile} selftest\`.\n\nLicense: MIT (LICENSE). Third-party notices: THIRD-PARTY-NOTICES.md.\n`,
     );
     entries.push({ name, source: `./plugins/${name}`, description: v.manifest.description });
   }
   wj(join(outDir, ".claude-plugin/marketplace.json"), {
     name: BRAND.localMarketplace,
-    description: `${BRAND.displayName} by ${BRAND.author.name}`,
+    description: withVersion(version, `${BRAND.displayName} by ${BRAND.author.name}`),
     owner: { name: BRAND.author.name, url: BRAND.author.url },
     plugins: entries,
   });

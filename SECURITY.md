@@ -20,9 +20,10 @@ Only the latest release gets security fixes.
 - `setup` saves the config file with mode 0600 on macOS and Linux. On Windows it is saved in your user profile (`%APPDATA%`).
 - Keys are masked in logs, `doctor` output (text and JSON) and tool results.
 - The bridge warns when it would send keys over plain http to another machine. Use https, a VPN or a private network for remote servers.
-- The management key is optional. It is used only for five management-only read tools and `limits apply`, never for tools that change the server.
+- The management key is optional. It is used only for six read tools (see [API keys](docs/API-KEYS.md)) and for `limits apply`, which you run yourself in a terminal to write rate limits to the server. The agent's write tools never get it.
 - The default tool profile is read-only. Tools that change or delete data are hidden until you raise the profile.
-- Text from web results, skills and files is marked off with a random id so it cannot pose as bridge output.
+- Text from web results, skills, files and other models' replies is marked off with a random id so it cannot pose as bridge output. The mark lowers the risk of prompt injection; it does not remove it. Review what your agent does with such text.
+- `oz_chat` refuses to save a reply to a file that a build, a test run or an agent loads by name, such as `package.json` or `AGENTS.md`.
 
 ## Recommended setup
 

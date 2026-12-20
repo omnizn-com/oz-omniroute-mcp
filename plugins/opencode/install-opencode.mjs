@@ -4,6 +4,7 @@
 //        [--register-provider --base-url <addr> [--model <id>]...] [--force]
 // Never prints API keys (it never reads them).
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +14,17 @@ import { BRAND } from "../brand.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
+const FLAGS = ["--dry-run", "--uninstall", "--project", "--register-provider", "--force", "--help", "-h"];
+const OPTIONS = ["--shape", "--config", "--base-url", "--model"];
+const usageError = (m) => { console.error(`${m}. Run with --help for the options.`); process.exit(1); };
+for (let i = 0; i < args.length; i++) {
+  if (FLAGS.includes(args[i])) continue;
+  if (!OPTIONS.includes(args[i])) usageError(`Unknown argument: ${args[i]}`);
+  const value = args[i + 1];
+  if (value === undefined || value.startsWith("--")) usageError(`${args[i]} needs a value`);
+  if (args[i] === "--shape" && value !== "v1" && value !== "v2") usageError("--shape must be v1 or v2");
+  i++;
+}
 const flag = (n) => args.includes(n);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const optAll = (n) => args.flatMap((a, i) => (a === n && args[i + 1] ? [args[i + 1]] : []));
@@ -28,9 +40,16 @@ let configPath = opt("--config");
 if (!configPath) configPath = ["opencode.json", "opencode.jsonc"].map((f) => join(configDir, f)).find(existsSync) ?? join(configDir, "opencode.json");
 configPath = resolve(configPath);
 const installDir = join(dirname(configPath), BRAND.slug);
+const bundleSrc = join(here, "server", BRAND.bundleFile);
+const skillSrc = join(here, "skills", BRAND.skillName);
 const bundleDst = join(installDir, BRAND.bundleFile);
 const skillDst = join(dirname(configPath), "skills", BRAND.skillName);
 const say = (m) => console.log((dry ? "[dry-run] " : "") + m);
+
+if (!flag("--uninstall") && !(existsSync(bundleSrc) && existsSync(skillSrc))) {
+  console.error(`The plugin files are not next to this script (${here}). Nothing was changed. Unzip the whole plugin folder and run the script from it.`);
+  process.exit(1);
+}
 
 let cfg = {};
 if (existsSync(configPath)) {
@@ -56,7 +75,7 @@ try {
     if (flag("--register-provider")) {
       const base = normalizeBase(opt("--base-url") ?? envSetting(process.env, "BASE_URL"));
       if (!base) { console.error(`--register-provider needs --base-url <address> (or ${BRAND.env.BASE_URL}).`); process.exit(1); }
-      provider = { baseURL: base + "/v1", models: optAll("--model") };
+      provider = { baseURL: base.replace(/\/v1$/i, "") + "/v1", models: optAll("--model") };
     }
     result = applyInstall(cfg, { shape: opt("--shape"), bundlePath: bundleDst.replace(/\\/g, "/"), provider, force: flag("--force") });
   }
@@ -67,15 +86,21 @@ say(`${flag("--uninstall") ? "Removing" : "Setting"}: ${result.changes.join(", "
 if (dry) { console.log(JSON.stringify(result.config, null, 2)); process.exit(0); }
 
 mkdirSync(dirname(configPath), { recursive: true });
+// Copy first: the config must never point to files that are not there.
+if (!flag("--uninstall")) {
+  mkdirSync(installDir, { recursive: true });
+  cpSync(bundleSrc, bundleDst);
+  cpSync(skillSrc, skillDst, { recursive: true });
+}
 if (existsSync(configPath)) {
   const bak = `${configPath}.bak-${new Date().toISOString().replace(/[:.]/g, "-")}`;
   copyFileSync(configPath, bak);
   say(`Backup: ${bak}`);
 }
-const tmp = configPath + ".tmp";
+const tmp = `${configPath}.${randomBytes(4).toString("hex")}.tmp`;
 // Keep the original file's permissions: opencode.json may hold provider keys and be 0600.
 const mode = existsSync(configPath) ? statSync(configPath).mode & 0o777 : 0o644;
-writeFileSync(tmp, JSON.stringify(result.config, null, 2) + "\n", { mode });
+writeFileSync(tmp, JSON.stringify(result.config, null, 2) + "\n", { mode, flag: "wx" });
 if (process.platform !== "win32") chmodSync(tmp, mode);
 renameSync(tmp, configPath);
 
@@ -84,9 +109,6 @@ if (flag("--uninstall")) {
   rmSync(skillDst, { recursive: true, force: true });
   say("Removed bridge and skill copies.");
 } else {
-  mkdirSync(installDir, { recursive: true });
-  cpSync(join(here, "server", BRAND.bundleFile), bundleDst);
-  cpSync(join(here, "skills", BRAND.skillName), skillDst, { recursive: true });
   say(`Installed bridge to ${bundleDst} and skill to ${skillDst}.`);
   say(
     `Next: set ${BRAND.env.BASE_URL} and the API key ${BRAND.env.API_KEY} (optional: ${BRAND.env.MCP_KEY}, ${BRAND.env.MANAGE_KEY}) ` +

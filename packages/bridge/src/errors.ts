@@ -18,6 +18,10 @@ export class HttpError extends Error {
   }
 }
 
+/** OmniRoute's text when the provider behind a model refused the call (HTTP 400, "Provider returned error"). */
+export const providerRejected = (a: { status?: number; detail?: string }): boolean => a.status !== undefined && a.status !== 401 && a.status !== 403 && /provider returned error/i.test(a.detail ?? "");
+export const PROVIDER_REJECTED_FIX = "The provider behind this model rejected the call. The plugin and the server are fine. Try another model, or set a Default model in the plugin settings.";
+
 export function truncate(s: string, n: number): string {
   return s.length > n ? `${s.slice(0, n)}…` : s;
 }
@@ -71,7 +75,7 @@ const MANAGE_HINT = (tool: string | undefined, ctx: ExplainContext) => {
     return (
       `${what} was sent with the management key, and the server did not accept it as a management key. ` +
       `Check ${envName("MANAGE_KEY")} (the plugin's "Management key (optional)" setting): it must be a key with the "manage" scope. ` +
-      `Leave it blank if you do not need these tools: ${[...NEEDS_MANAGE_KEY].join(", ")}.`
+      `Leave it blank if you do not need these tools: ${[...NEEDS_MANAGE_KEY].join(", ")}, or the details in omniroute_get_health.`
     );
   }
   return (

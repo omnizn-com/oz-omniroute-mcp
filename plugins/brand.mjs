@@ -11,7 +11,8 @@ export const ENV_SUFFIXES = [
   "API_KEY", "MCP_KEY", "MANAGE_KEY",
   "TOOL_PROFILE", "TOOL_ALLOW", "TOOL_DENY", "TIMEOUT_MS", "DEFAULT_MODEL", "FALLBACK_MODELS",
   "STRIP_ADDITIONAL_PROPERTIES", "LOG_LEVEL", "SKILL_TOOLS", "SHOW_UPSTREAM_SKILL_TOOLS",
-  "MAX_RESPONSE_BYTES", "MAX_RESULT_BYTES", "CHAT_BUDGET_MS", "CONFIG",
+  "MAX_RESPONSE_BYTES", "MAX_RESULT_BYTES", "CHAT_BUDGET_MS", "PROVIDER_PLANS",
+  "FILE_ROOTS", "FILE_MAX_BYTES", "FILES_MAX_TOTAL", "CONFIG",
 ];
 
 /** brand.json plus the names that follow from it. Data only, so it can be inlined as JSON. */
@@ -27,7 +28,7 @@ export function deriveBrand(raw) {
     serverKey: raw.slug,
     coworkSlug: `${raw.slug}-cowork`,
     mcpbFile: `${raw.slug}.mcpb`,
-    tools: { chat: `${p}chat`, models: `${p}models`, skillList: `${p}skill_list`, skillRead: `${p}skill_read` },
+    tools: { chat: `${p}chat`, models: `${p}models`, skillList: `${p}skill_list`, skillRead: `${p}skill_read`, profile: `${p}profile`, profileSet: `${p}profile_set`, status: `${p}status`, worklog: `${p}worklog`, selftest: `${p}selftest` },
     env,
     allEnvNames: Object.values(env),
   };
@@ -35,6 +36,18 @@ export function deriveBrand(raw) {
 
 const raw = JSON.parse(readFileSync(new URL("../brand.json", import.meta.url), "utf8"));
 export const BRAND = deriveBrand(raw);
+
+/**
+ * A description that starts with the version. Several apps show the description, but not the
+ * version field, in their plugin list and settings screen.
+ */
+export const withVersion = (version, text) => `v${version} \u00b7 ${text}`;
+
+/**
+ * Product name with the version, for apps whose plugin list and settings screen show only the
+ * name (Claude Desktop). Not for names an installer later compares with, such as provider names.
+ */
+export const nameWithVersion = (version) => `${BRAND.displayName} v${version}`;
 
 /** Source of a standalone brand.mjs with the values inlined (same exports: BRAND, ENV_SUFFIXES). */
 export function brandModuleSource() {

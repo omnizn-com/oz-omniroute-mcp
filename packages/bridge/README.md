@@ -9,8 +9,9 @@ What `serve` does:
 - Connects to the OmniRoute MCP gateway (`/api/mcp/stream` or `/api/mcp/sse`, chosen automatically) and reconnects when the server drops the session.
 - Shows only the tools your tool profile allows. The default profile is read-only.
 - Adds `oz_chat` and `oz_models`, which use the server's OpenAI-compatible API (`/v1`) with fallback models.
+- Adds `oz_status` and `oz_selftest` to check the connection, `oz_profile` and `oz_profile_set` for provider plans, and `oz_worklog` for task logs.
 - Makes the server's installed skills readable through `oz_skill_list`, `oz_skill_read`, MCP prompts and resources. See [Installed skills](../../docs/installed-skills.md).
-- Sends the five management-only read tools through a separate session when a management key is set.
+- Sends the five management-only read tools and the health tool through a separate session when a management key is set.
 - Turns server errors into exact fixes.
 
 Needs Node.js 20 or later. Logs go to stderr. Keys are masked in logs, `doctor` output and tool results. Text from third parties (web results, skill text, files) is marked off with a random id so it cannot pose as bridge output.
@@ -23,6 +24,7 @@ Needs Node.js 20 or later. Logs go to stderr. Keys are masked in logs, `doctor` 
 | `setup` | Ask for the server address, show the derived URLs to edit, ask for the keys, test them, and save the config file. |
 | `setup --non-interactive --base-url ADDR [...]` | Scripted setup. Keys come from the environment or from `--keys-stdin`. Run `help` for all options. |
 | `doctor [--json] [--config FILE]` | Check the URLs, keys, transport and tools. Prints a fix for each problem. Exits with code 1 on failure. |
+| `selftest [--model ID] [--json] [--config FILE]` | Print one PASS, FAIL or SKIP line per feature. Sends one short prompt to a model. |
 | `limits show [--provider P] [--json]` | Show the free-tier limits data that ships with the skill. |
 | `limits apply --connection ID --provider P [--yes]` | Print the request that sets those limits on a provider connection. Sends it only with `--yes` and a management key. |
 | `version`, `help` | Print the version or the help text. |

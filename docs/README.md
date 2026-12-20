@@ -1,6 +1,6 @@
 # Documentation
 
-Start with the [README](/README.md), then the install guide for your agent.
+Start with the [README](../README.md), then the install guide for your agent.
 
 ## Set up
 
@@ -12,10 +12,13 @@ Start with the [README](/README.md), then the install guide for your agent.
 
 - [Tool classes](tool-classes.md): every known OmniRoute tool, its class and the scopes it needs.
 - [Installed skills](installed-skills.md): how agents read the skills installed on your server.
-- The usage skill: [skills/oz-omniroute-guide](/skills/oz-omniroute-guide/SKILL.md).
+- The usage skill: [skills/oz-omniroute-guide](../skills/oz-omniroute-guide/SKILL.md).
+- [Provider pages](providers/README.md): plans, limits, privacy terms and sources per model provider, with check dates. Generated from the skill's data.
+- [Provider plans](configuration.md#provider-plans): tell the agent whether each provider is on a free, paid or bundled plan.
 
 ## Help
 
+- [Getting started](getting-started.md): run the self-test, and first prompts.
 - [Troubleshooting](troubleshooting.md): common errors and their fixes.
 - [Tested versions](TESTED-VERSIONS.md): what has been tested, and how to report your own result.
 - [Issues](https://github.com/omnizn-com/oz-omniroute-mcp/issues) for bugs and feature requests.
@@ -23,7 +26,7 @@ Start with the [README](/README.md), then the install guide for your agent.
 
 ## Project
 
-- [Contributing](/CONTRIBUTING.md)
-- [Security policy](/SECURITY.md)
-- [Changelog](/CHANGELOG.md)
-- [Third-party notices](/THIRD-PARTY-NOTICES.md)
+- [Contributing](../CONTRIBUTING.md)
+- [Security policy](../SECURITY.md)
+- [Changelog](../CHANGELOG.md)
+- [Third-party notices](../THIRD-PARTY-NOTICES.md)

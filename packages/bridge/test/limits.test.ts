@@ -29,6 +29,10 @@ describe("limits", () => {
   it("builds the override from non-null values, smallest wins", () => {
     expect(buildOverrides(entriesFor(ENTRIES, "GROQ"))).toEqual({ rpm: 3, rpd: 1000, tpm: 2000, tpd: 200000 });
     expect(buildOverrides(entriesFor(ENTRIES, "groq", "120b"))).toEqual({ rpm: 30, rpd: 1000, tpm: 8000, tpd: 200000 });
+    // Rows for other plans are left out unless that plan is asked for; rows without a plan are free.
+    const withPaid = [...ENTRIES, { provider: "groq", model_pattern: "openai/gpt-oss-120b", plan: "paid", rpm: 1000, rpd: 500000, tpm: 250000, tph: null, tpd: null }];
+    expect(buildOverrides(entriesFor(withPaid, "groq", "120b"))).toEqual({ rpm: 30, rpd: 1000, tpm: 8000, tpd: 200000 });
+    expect(buildOverrides(entriesFor(withPaid, "groq", "120b", "paid"))).toEqual({ rpm: 1000, rpd: 500000, tpm: 250000 });
     expect(buildOverrides(entriesFor(ENTRIES, "kilo"))).toEqual({});
   });
 

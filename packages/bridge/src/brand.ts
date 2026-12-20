@@ -8,6 +8,7 @@
  * are not brand names and do not come from here.
  */
 import { readFileSync } from "node:fs";
+import { VERSION } from "./version.js";
 
 // Set by scripts/bundle.mjs: the JSON text of brand.json.
 declare const __BRAND_JSON__: string | undefined;
@@ -45,6 +46,8 @@ export const BRAND: Readonly<BrandFile> = loadBrand();
 
 /** Product name shown to people, e.g. in help text and manifests. */
 export const DISPLAY_NAME = BRAND.displayName;
+/** Product name with the version, as shown at the top of every report. */
+export const DISPLAY_NAME_VERSION = `${DISPLAY_NAME} v${VERSION}`;
 /** Plugin / extension id and MCP server key in agent configs. */
 export const SLUG = BRAND.slug;
 /** CLI name, bundle base name and MCP serverInfo name. */
@@ -66,6 +69,8 @@ const P = BRAND.toolPrefix;
 /** Bridge tools. */
 export const CHAT_TOOL_NAME = `${P}chat`;
 export const MODELS_TOOL_NAME = `${P}models`;
+/** Connection report; listed in every tool profile, even when nothing else works. */
+export const STATUS_TOOL_NAME = `${P}status`;
 export const SKILL_LIST_TOOL_NAME = `${P}skill_list`;
 export const SKILL_READ_TOOL_NAME = `${P}skill_read`;
 /** Per-skill bridge tools: <prefix>skill__<slug>. */

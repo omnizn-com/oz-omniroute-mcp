@@ -1,6 +1,6 @@
 # Tested versions
 
-This page lists what has been tested by hand and what has not. Automated tests run on every change (see [CONTRIBUTING.md](/CONTRIBUTING.md)); they do not replace a test in the real agent.
+This page lists what has been tested by hand and what has not. Automated tests run on every change (see [CONTRIBUTING.md](../CONTRIBUTING.md)); they do not replace a test in the real agent.
 
 Last updated: 2026-12-19.
 
@@ -16,18 +16,15 @@ Last updated: 2026-12-19.
 
 | Agent | Agent version | Plugin version | Result |
 |---|---|---|---|
-| Claude desktop app, Code tab (Claude Code) | app 19.39161.4.0; Claude Code 2.1.221 to 2.1.353 | 0.1.0 | Tested. MCP connected; model list, chat, skill list and skill read worked in a session. |
-| Claude Desktop extension (`.mcpb`) | app 19.39161.4.0 | 0.1.0 | Installed. Tool calls pending. |
-| Google Antigravity CLI (`agy`) | 1.0.3 and 1.6.1 | 0.1.0 | Installed and validated. Tool calls pending. |
-| Google Antigravity desktop | 2.42.0 | 0.1.0 | Installed and enabled. Tool calls pending. |
+| Claude Code CLI (terminal) | 2.1.353 | 0.3.2 | Tested. The self-test gave 7 passed, 0 failed. The `gateway-task-owner` subagent completed a task on an earlier build. |
+| Claude Desktop extension (`.mcpb`) | app 19.39161.4.0 | 0.3.2 | Installs and shows its version. Tool calls passed on 0.3.0; the full self-test on 0.3.2 is still to be confirmed. |
+| Claude desktop app, Code tab (Claude Code) | app 19.39161.4.0 | 0.3.0 | Connected; one chat call with a named model worked. Full check pending. |
+| Google Antigravity CLI (`agy`) | 1.6.1 | 0.3.1 | Tested. The self-test gave 7 passed, 0 failed. The setup dialog rejects empty fields; `-` works for optional fields. |
+| Google Antigravity desktop | 2.42.0 | development build after 0.3.0 | Connected, 72 tools listed in the plugin page. Tool calls through the desktop app pending. |
 | OpenAI Codex | | | Not tested. Help wanted. |
 | OpenCode | | | Not tested. Help wanted. |
 | Hermes Agent | | | Not tested. Help wanted. |
 | Other Agent Plugins 1.0 clients | | | Not tested. Help wanted. |
-
-Version 0.3.0 renames the plugin and its settings. It passes the automated tests. The rows above will move to 0.3.0 after a reinstall on each agent.
-
-<!-- Maintainer: after reinstalling 0.3.0, update the Plugin version and Result columns above and the "Last updated" date. -->
 
 ## Help test it
 

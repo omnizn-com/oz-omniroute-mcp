@@ -14,6 +14,10 @@ export type ModelBehavior =
   | { kind: "null-content"; reasoning?: string }
   | { kind: "slow"; delayMs: number; reply?: string }
   | { kind: "error500" }
+  /** the provider behind the model refused the call */
+  | { kind: "provider-error" }
+  /** OmniRoute answered with another model */
+  | { kind: "substituted"; by: string }
   | { kind: "hang" };
 export interface MockOptions {
   port?: number; host?: string; transport?: Transport; mcpEnabled?: boolean;
@@ -24,6 +28,8 @@ export interface MockOptions {
   /** enforce per-tool scopes even for manage keys */
   scopesEnforced?: boolean;
   version?: string;
+  /** answer 404 for a chat model that is not in `models`, as OmniRoute does (default: answer it) */
+  strictModels?: boolean;
 }
 export interface RecordedRequest { method: string; path: string; headers: http.IncomingHttpHeaders; body: any; status?: number; at: number }
 export interface MockServer {
@@ -167,6 +173,7 @@ export async function startMockServer(opts: MockOptions = {}): Promise<MockServe
 
   async function handleChat(req: http.IncomingMessage, res: http.ServerResponse, body: any) {
     const id = String(body?.model ?? "mock/normal");
+    if (opts.strictModels && !models[id]) return jsonBody(res, 404, { error: { message: `Model not found: ${id}`, type: "invalid_request_error" } });
     const beh = models[id] ?? { kind: "normal" as const };
     const mk = (message: any) => ({
       id: "chatcmpl-mock", object: "chat.completion", created: Math.floor(Date.now() / 1000), model: id,
@@ -184,6 +191,8 @@ export async function startMockServer(opts: MockOptions = {}): Promise<MockServe
     };
     switch (beh.kind) {
       case "error500": return jsonBody(res, 500, { error: { message: "Upstream provider error", type: "server_error" } });
+      case "provider-error": return jsonBody(res, 400, { error: { message: "[400]: Provider returned error", type: "invalid_request_error", code: "bad_request" } });
+      case "substituted": res.setHeader("x-omniroute-emergency-fallback", `from=${id}; to=${beh.by}`); return jsonBody(res, 200, { ...mk({ content: "pong" }), model: beh.by });
       case "hang": hung.add(res); res.on("close", () => hung.delete(res)); return;
       case "slow": {
         const t = setTimeout(() => { timers.delete(t); if (!res.destroyed) send({ content: beh.reply ?? "pong" }); }, beh.delayMs);

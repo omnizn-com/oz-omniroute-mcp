@@ -18,7 +18,7 @@ import { errorBodyText, readTextCapped } from "./proxy.js";
 import type { FetchLike } from "./proxy.js";
 import { maskKey, redact, registerSecret } from "./log.js";
 import { messageOf } from "./errors.js";
-import { isInsecureRemote } from "./urls.js";
+import { isInsecureRemote, normaliseBase } from "./urls.js";
 
 export interface LimitEntry {
   provider: string;
@@ -31,6 +31,8 @@ export interface LimitEntry {
   trains_on_prompts?: boolean | null;
   checked?: string;
   verified?: boolean;
+  /** Plan the row describes: free (default when absent), paid or bundled. */
+  plan?: string;
   [k: string]: unknown;
 }
 
@@ -43,7 +45,7 @@ export function defaultLimitsPaths(): string[] {
     `../../../skills/${SKILL_NAME}/references/limits.json`, // repo: packages/bridge/dist to skills/
     `../../skills/${SKILL_NAME}/references/limits.json`, // <plugin>/bridge/dist to <plugin>/skills
     `../skills/${SKILL_NAME}/references/limits.json`, // plugin bundle: <plugin>/server to <plugin>/skills
-    `../docs/${SKILL_NAME}/references/limits.json`, // MCPB: the skill ships as docs
+    `../docs/${SKILL_NAME}/references/limits.json`, // Claude Desktop extension (.mcpb): the skill ships under docs/
   ];
   return rel.map((r) => fileURLToPath(new URL(r, import.meta.url)));
 }
@@ -71,9 +73,10 @@ export function loadLimits(path?: string): { path?: string; entries: LimitEntry[
   }
 }
 
-export function entriesFor(entries: LimitEntry[], provider: string, model?: string): LimitEntry[] {
+/** Rows for one provider (and model substring) on one plan; rows without a plan are free-tier rows. */
+export function entriesFor(entries: LimitEntry[], provider: string, model?: string, plan = "free"): LimitEntry[] {
   const p = provider.toLowerCase();
-  let list = entries.filter((e) => e.provider.toLowerCase() === p);
+  let list = entries.filter((e) => e.provider.toLowerCase() === p && (e.plan ?? "free").toLowerCase() === plan.toLowerCase());
   if (model) {
     const m = model.toLowerCase();
     list = list.filter((e) => (e.model_pattern ?? "").toLowerCase().includes(m));
@@ -111,6 +114,8 @@ export interface ApplyOptions {
   connection: string;
   provider: string;
   model?: string;
+  /** Plan whose rows to use: free (default), paid or bundled. */
+  plan?: string;
   file?: string;
   yes?: boolean;
   baseUrl?: string;
@@ -127,9 +132,9 @@ export async function applyLimits(o: ApplyOptions): Promise<number> {
     out(error);
     return 1;
   }
-  const list = entriesFor(entries, o.provider, o.model);
+  const list = entriesFor(entries, o.provider, o.model, o.plan);
   if (!list.length) {
-    out(`No limits for provider "${o.provider}"${o.model ? ` and model "${o.model}"` : ""} in ${path}.`);
+    out(`No limits for provider "${o.provider}"${o.model ? ` and model "${o.model}"` : ""} on the ${o.plan ?? "free"} plan in ${path}.`);
     return 1;
   }
   const overrides = buildOverrides(list);
@@ -138,7 +143,22 @@ export async function applyLimits(o: ApplyOptions): Promise<number> {
     return 1;
   }
   const loaded = loadConfig({ env });
-  const base = cleanValue(o.baseUrl) ?? loaded.endpoints?.base;
+  const configured = loaded.endpoints?.base;
+  let base = configured;
+  const given = cleanValue(o.baseUrl);
+  if (given) {
+    try {
+      base = normaliseBase(given);
+    } catch (e) {
+      out(messageOf(e));
+      return 1;
+    }
+    // The management key belongs to the configured server; an argument must not send it elsewhere.
+    if (configured && new URL(base).origin !== new URL(configured).origin) {
+      out(`--base-url is not the configured server (${configured}), so the management key is not sent there. To use another server, change ${ENV.baseUrl} or run setup.`);
+      return 1;
+    }
+  }
   if (!base) {
     out(`Server address unknown: set ${ENV.baseUrl} or pass --base-url. ${loaded.endpointError ?? ""}`);
     return 1;

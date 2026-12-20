@@ -19,6 +19,8 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
@@ -46,6 +48,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -59,3 +63,19 @@ jobs:
       - run: node --test plugins/*/test/*.test.mjs plugins/test/*.test.mjs scripts/test/*.test.mjs
       - name: Bundle starts and prints its version
         run: node packages/bridge/bundle/oz-omniroute-mcp.mjs version
+
+  freshness:
+    # Provider limits and data terms in the skill carry a `checked` date. This job warns when a
+    # row is older than the limit in scripts/check-freshness.mjs. It never fails the build.
+    name: Provider facts freshness (warning only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check provider fact dates
+        continue-on-error: true
+        run: node scripts/check-freshness.mjs

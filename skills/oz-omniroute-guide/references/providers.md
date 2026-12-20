@@ -1,135 +1,128 @@
-# Providers: privacy and quirks
+# Providers: quirks and recommended parameters
 
-Checked 2026-12-19. Status tags: **verified** = read on the provider's own page; **secondary** = OmniRoute docs, Radar, forums or other third parties; **inferred** = deduced, not stated anywhere. Quotes are short excerpts. Free tiers change often; re-check before relying on a number. Limits are in [limits.md](limits.md).
+Checked 2026-12-19 unless a row in [limits.json](limits.json) says otherwise. Numbers here match that file; links and status per fact are there too. Data terms are in [privacy.md](privacy.md). Plans per provider (free, paid, bundled) and how they change these rules: [provider-plans.md](provider-plans.md). Every provider also has a generated page with all rows and sources: <https://github.com/omnizn-com/oz-omniroute-mcp/blob/main/docs/providers/README.md>. Status words: **verified** (provider's own page), **secondary** (OmniRoute docs, Radar, forums), **inferred** (deduced, not stated anywhere).
 
 ## Contents
-- Privacy summary
 - Groq
-- NVIDIA (hosted NIM trial)
-- Kilo (free routes)
 - Cloudflare Workers AI
-- Gemini API (AI Studio free tier)
-- Antigravity (`agy`)
-- OpenRouter (`:free`)
+- Google Gemini API
+- Google Gemini through Antigravity (`agy`)
+- NVIDIA hosted trial
+- Kilo free routes
+- OpenRouter `:free`
 - Cerebras, SambaNova, Cohere, Mistral, Z.AI
 - AI Horde
 - Radar-only providers
-- Retired or gone
-- Cross-provider rules for requests
-
-## Privacy summary
-
-| Provider | Trains on / logs prompts? | Status |
-|---|---|---|
-| Groq | No: Services Agreement says Groq "is not permitted to use Inputs or Outputs for training"; abuse logs up to 30 days unless Zero Data Retention | verified |
-| Cloudflare Workers AI | No: does not use Customer Content "to train AI models" | verified |
-| NVIDIA hosted trial | Yes: may use content "to improve NVIDIA products and services"; stored 30 days without a subscription | verified (trial terms PDF) |
-| Kilo Auto Free and `:free` | Yes: Auto Free "may route your requests to providers that log prompts"; Kilo says do not submit personal or confidential data | verified |
-| Kilo `stealth/*` | Treat as yes (OpenRouter's stealth terms: content "logged in full") | inferred from OpenRouter terms |
-| Gemini API free tier | Yes: free-tier models "Used to improve our products: Yes"; human reviewers may read input and output. EEA, Switzerland and UK get paid-tier data terms | verified |
-| OpenRouter `:free` | Depends on the upstream and the account privacy setting; stealth models logged | verified (policy); per-model status unknown |
-| Mistral free (Experiment plan) | Yes per Mistral help page; another Mistral page says free keys have no API access (conflict) | verified, conflicting |
-| Z.AI, Lucidity (opt-out available), onomeo, Requesty (some), Typhoon | Yes per Radar | secondary |
-| Meldport, Septor (mainland China upstreams), Naga.ac | Forward to undisclosed upstreams that may retain data | secondary |
-| Antigravity (`agy`) | Unknown; FAQ offers an opt-out in Settings | verified (silent) |
-| AI Horde | Horde does not store prompts, but volunteer workers could read them | secondary |
-| Cerebras | No retention stated; training not stated | verified (privacy policy) |
-| SambaNova, Cohere | Not stated | unknown |
+- Retired offers
+- Rules for any provider
 
 ## Groq
 
-Limits (verified): `gpt-oss-120b`, `gpt-oss-20b`, `qwen3.8-27b`: 10 RPM, 100 RPD, 8K TPM, 200K TPD. Org-level; the first limit hit wins; cached tokens don't count; 429 carries `retry-after`. The page header reads "Free Plan Limits / Developer Plan Limits", so plan attribution is slightly ambiguous. `llama-3.3-70b-versatile` left the free table (secondary).
+Limits (verified): `gpt-oss-120b`, `gpt-oss-20b` and `qwen3.8-27b` each allow 10 RPM, 100 RPD, 8,000 TPM and 200,000 TPD. Limits apply per organization and the first one hit wins. Cached tokens do not count. A 429 carries `retry-after`.
 
-Reasoning controls (verified, console.groq.com/docs/reasoning):
+Reasoning controls (verified, https://console.groq.com/docs/reasoning):
 
 | Model | `reasoning_effort` | Reasoning output |
 |---|---|---|
-| `openai/gpt-oss-20b`, `-120b` | `low`, `medium`, `high` (default undocumented) | `include_reasoning` (default true) puts reasoning in `message.reasoning`. `reasoning_format` is not supported and is mutually exclusive with `include_reasoning`. |
+| `openai/gpt-oss-20b`, `openai/gpt-oss-120b` | `low`, `medium`, `high` (default not documented) | `include_reasoning` (default true) puts reasoning in `message.reasoning`. `reasoning_format` is not supported here. |
 | `qwen/qwen3.8-27b` | `none`, `default`, `low`, `medium`, `high`; `default` returns no reasoning tokens | `reasoning_format`: `parsed`, `raw`, `hidden` |
-| `meta-models/muse-spark-open` | `low`, `medium`, `high`, `xhigh` (default `xhigh`; `none` unsupported) | `reasoning_format` |
 
-- `reasoning_format` defaults to `raw`; with JSON mode or tool use, `raw` is rejected with 400. Use `parsed` or `hidden`.
-- Default `max_completion_tokens` is 1024, which Groq says "may be too low" for reasoning. With a low cap the reasoning can use it all and `content` comes back empty with `finish_reason: length` (inferred).
-- Recommended: temperature 0.5–0.7 (default 0.6), top_p 0.95, instructions in the user message, not the system message (verified).
-- A 10K-token prompt exceeds the 8K TPM limit on its own; expect 429 or 413 (inferred).
+Tune effort per job:
+- Quick jobs (titles, labels, short rewrites): `gpt-oss-20b`, `reasoning_effort: low`.
+- Coding and analysis: `gpt-oss-120b`, `reasoning_effort: medium`, `include_reasoning: false`, `max_tokens` 8192.
+- Hard problems: `gpt-oss-120b`, `reasoning_effort: high`, `max_tokens` 8192 or more. Watch the 200,000 TPD cap.
 
-Recommended request: coding or analysis on `openai/gpt-oss-120b` with `reasoning_effort: medium`, `include_reasoning: false`, `max_tokens` 8192. Quick jobs on `gpt-oss-20b` with `low`.
-
-## NVIDIA (hosted NIM trial)
-
-- Terms (verified, NVIDIA API Trial Terms of Service): internal testing and evaluation only, no production use; content may be used to improve NVIDIA products; usage logged for security and abuse; no building competing products with outputs.
-- Limits: about 40 RPM; credits and daily caps vary (secondary: forums, OmniRoute docs). No card.
-- Applies to every hosted trial model, including those reached through Kilo as `nvidia/nemotron-*:free`.
-- Use for non-sensitive experiments and second opinions. Set `max_tokens`. Keep under ~30 requests a minute.
-
-## Kilo (free routes)
-
-- Anonymous use works for `:free` ids, identified by IP (verified). Kilo docs: 100 requests/hour per IP; OmniRoute and Radar say 200. Use 100.
-- Free set rotates server-side; Auto Free picks among them (verified).
-- Tests on the test server (secondary): chat and tool calling worked on `kilo-auto/free`, `openrouter/free`, several `nvidia/nemotron-*:free`, `upstage/solar-mini-4-5-free`, `recursive/flint-v1.1:free`, `stealth/glyph-cluster`. `scaledown/toolcall:free` only accepts requests that include tools. Some listed ids returned 404.
-- Use for throw-away work and tool-call smoke tests. One busy agent can exhaust the hourly limit.
+Traps:
+- Default `max_completion_tokens` is 1024. Groq says that "may be too low" for reasoning. With a low cap, reasoning can use it all and `content` comes back empty with `finish_reason: length` (inferred).
+- `reasoning_format` defaults to `raw`. With JSON mode or tools, `raw` returns HTTP 400. Use `parsed` or `hidden`.
+- One prompt over 8,000 tokens exceeds the TPM cap on its own. Expect 429 or 413 (inferred).
+- Put instructions in the user message, not the system message (verified). Temperature 0.5 to 0.7, top_p 0.95.
 
 ## Cloudflare Workers AI
 
-- 10,000 neurons/day free, reset 00:00 UTC; beyond that requests fail (verified). 300 RPM for text generation; paid-only models need Workers Paid.
-- About 49K output tokens a day on `llama-3.3-70b-instruct-fp8-fast`, about 286K on `llama-3.1-8b-instruct-fp8-fast` (inferred from neuron prices).
-- `max_tokens` default 256 (verified, model page): set 512–1024.
-- Context 24,000 tokens on `llama-3.3-70b-instruct-fp8-fast` (verified); most catalog entries state no output limit.
-- Function calling is labelled Beta; only use tools on models whose page says "Function calling: Yes" (llama-3.3-70b-fp8-fast, glm-4.7-flash and a few others).
-- Rely on it only for simple outputs: classification, titles, commit messages, short rewrites, summaries, embeddings, Whisper. Catch the daily-exhausted error and fail over.
+Use it for simple outputs only: classification, titles, commit messages, short rewrites, summaries, embeddings, speech to text.
 
-## Gemini API (AI Studio free tier)
+- Free allowance: 10,000 neurons a day, reset at 00:00 UTC. After that requests fail (verified). Text generation allows 300 RPM.
+- 10,000 neurons buy about 49,000 output tokens on `llama-3.3-70b-instruct-fp8-fast` and about 286,000 on `llama-3.1-8b-instruct-fp8-fast` (inferred from neuron prices).
+- `max_tokens` defaults to 256 (verified, model page). Set 512 to 1024.
+- Context is 24,000 tokens on `llama-3.3-70b-instruct-fp8-fast` (verified). Keep prompts under about 8,000 tokens.
+- Function calling is labelled Beta. Use tools only on models whose page says "Function calling: Yes".
+- Newer large models need Workers Paid.
+- Catch the daily-budget error and fail over to another provider.
 
-- Free numeric limits are not published in the docs; view them in AI Studio. Limits are per project; RPD resets at midnight Pacific (verified). Old blog tables are outdated.
-- Free tier covers Flash, Flash-Lite, 2.5 Pro and Gemma families; 3.1 Pro Preview has no free tier; 2.0 Flash is shut down (verified).
-- Thinking (verified): through the OpenAI-compatible API, `reasoning_effort` maps to a thinking budget on 2.5 (low 1,024; medium 8,192; high 24,576 tokens) and to `thinking_level` on 3.x. `none` disables thinking only on 2.5 Flash models; 2.5 Pro and 3.x cannot turn it off. Do not combine `reasoning_effort` with `thinking_level` or `thinking_budget`.
-- `max_output_tokens` includes thought tokens: set ≥ 4096–8192 or replies come back empty or cut.
-- Multi-turn with tools: return thought signatures unchanged (verified).
-- Tool schemas (secondary, forum reports): `additionalProperties` caused `MALFORMED_FUNCTION_CALL`; empty `properties` objects were rejected. Strip `$schema`, `additionalProperties` and unresolved `$ref`; give parameter-less tools one optional dummy property (inferred). OmniRoute strips some of this itself.
-- Safety blocks can surface as empty content with `finish_reason` `content_filter` or `SAFETY` (inferred); retry with a rephrase or another provider.
+## Google Gemini API
 
-## Antigravity (`agy`)
+- Free numeric limits are not published. The user sees them per project in AI Studio. Requests per day reset at midnight Pacific (verified).
+- The free tier covers the Flash, Flash-Lite, 2.5 Pro and Gemma families. 3.1 Pro Preview has no free tier. 2.0 Flash is shut down (verified).
+- Thinking (verified): through the OpenAI-compatible API, `reasoning_effort` maps to a thinking budget on 2.5 (low 1,024, medium 8,192, high 24,576 tokens) and to `thinking_level` on 3.x. `none` turns thinking off only on 2.5 Flash models. 2.5 Pro and 3.x cannot turn it off. Do not combine `reasoning_effort` with `thinking_level` or `thinking_budget`.
+- `max_tokens` includes thought tokens. Set 4,096 to 8,192 or replies come back empty or cut.
+- In multi-turn tool use, return thought signatures unchanged (verified).
+- Tool schemas (secondary, forum reports): `additionalProperties` caused `MALFORMED_FUNCTION_CALL`; empty `properties` objects were rejected. Strip `$schema`, `additionalProperties` and unresolved `$ref`. Give a tool with no parameters one optional dummy property (inferred). OmniRoute strips some of this itself.
+- A safety block can arrive as empty content with `finish_reason` `content_filter` or `SAFETY` (inferred). Rephrase or use another provider.
 
-- Free and Google AI Plus: a weekly quota of unstated size; Pro and Ultra add 5-hour windows (verified).
-- Google's FAQ permits wrapping the official harness, but not using Antigravity OAuth tokens in third-party software or using the harness as a raw model proxy (verified). Exposing `agy` through a shared gateway risks suspension (inferred). Radar rates it "avoid".
-- Gemini schema and thinking rules above apply.
-- Only for personal, single-user use, after warning the user. Never on a shared server.
+## Google Gemini through Antigravity (`agy`)
 
-## OpenRouter (`:free`)
+Antigravity is also one of the agents this plugin installs into. Two separate things:
 
-- 20 RPM; 50 requests/day with under $10 lifetime credit, 1,000/day at $10 or more; 402 possible on a negative balance even for free models (verified).
-- Training depends on the upstream; the account setting can exclude providers that train; stealth models are logged in full (verified). The free set changes.
+1. **Running this plugin inside Antigravity** is fine. Print mode denies MCP tools; the setup dialog cannot set a default model. See [SKILL.md](../SKILL.md), section "When something fails".
+2. **Using an Antigravity account as an OmniRoute provider** is risky. The FAQ (verified 2026-12-19) forbids using Antigravity credentials "directly inside third-party software", using the harness as "a raw model proxy for an external agent loop or inference backend", and sharing or pooling entitlements. Violations "may result in suspension of your Antigravity access". OmniRoute Radar rates it "avoid".
+
+Rules:
+- Use `agy` routes only for one person's own interactive work, after warning the user.
+- Never use `agy` routes on a shared gateway or in automation.
+- Free and Google AI Plus plans get "a meaningful quota, refreshed weekly" of unstated size; models are Gemini Helium and Gemini Hydrogen (verified, plans page). Pro and Ultra refresh every five hours up to a weekly cap.
+- Gemini thinking and schema rules above apply.
+- Community posts report multi-day lockouts after the weekly quota runs out (secondary).
+
+## NVIDIA hosted trial
+
+- Terms (verified 2026-12-19, document dated 2025-09-19): internal testing and evaluation only, not production. NVIDIA may use content to improve its products, including AI models. Usage is logged for security, fraud and abuse.
+- Applies to every hosted trial model, including those reached through Kilo as `nvidia/*:free`.
+- About 40 RPM (secondary: forums and OmniRoute docs; not in the terms). Credits and daily caps are unverified.
+- Use for non-sensitive experiments and second opinions. Set `max_tokens`. Stay under about 30 requests a minute.
+
+## Kilo free routes
+
+- Anonymous use works for `:free` ids and is limited to 100 requests an hour per IP (verified 2026-12-19). OmniRoute and Radar say 200; use 100.
+- The free set rotates server-side. Auto Free picks among it and may route to NVIDIA's free endpoints (verified).
+- Tests on the project's test server (secondary): chat and tool calls worked on `kilo-auto/free`, `openrouter/free`, several `nvidia/nemotron-*:free`, `upstage/solar-mini-4-5-free`, `recursive/flint-v1.1:free` and `stealth/glyph-cluster`. `scaledown/toolcall:free` only accepts requests that include tools. Some listed ids returned 404.
+- Use for throw-away work and tool-call smoke tests. One busy agent can use up the hourly limit.
+
+## OpenRouter `:free`
+
+- 20 RPM. 50 requests a day with under $10 of lifetime credit, 1,000 a day at $10 or more. A negative balance can return 402 even on free models; check `error.metadata` (verified).
+- 429 responses carry `X-RateLimit-*` headers.
+- The free set changes. Training depends on the account setting; stealth models are logged in full.
 
 ## Cerebras, SambaNova, Cohere, Mistral, Z.AI
 
-- **Cerebras** (verified): $5 trial credit, expires after 30 days, no permanent free tier. `gpt-oss-120b` 5 RPM, 1M tokens/hour and /day. Card needed to unlock (secondary).
-- **SambaNova** (verified): no payment method: `gpt-oss-120b` and `gemma-4-31B-it` each 20 RPM, 20 RPD, 200K TPD. Radar describes a different $5 credit (secondary, possibly stale).
-- **Cohere** (verified): trial key 1,000 calls/month; chat 20/min. Not for production (secondary).
-- **Mistral**: conflicting pages (see privacy table). Treat as paid unless the key proves otherwise; if free, it trains.
-- **Z.AI**: several GLM Flash models are priced free (verified); no published limits; Radar says it trains.
+- **Cerebras** (verified): $5 trial credit that expires after 30 days; no permanent free tier. `gpt-oss-120b` 5 RPM and 1,000,000 tokens an hour and a day.
+- **SambaNova** (verified): without a payment method, `gpt-oss-120b` and `gemma-4-31B-it` each allow 20 RPM, 20 RPD and 200,000 TPD.
+- **Cohere** (verified): trial key, 1,000 calls a month; chat 20 a minute. Not for production (secondary).
+- **Mistral** (conflicting, both pages re-read 2026-12-19): the help article offers a free Experiment plan whose requests "may be used to train Mistral's models"; the docs tier page says free keys fail with HTTP 402 (code 2314). Treat as paid unless the key proves otherwise. If free, it trains.
+- **Z.AI**: several GLM Flash models are priced free (verified). No published limits. Radar says it trains (secondary).
 
 ## AI Horde
 
-- Volunteer GPUs, no RPM cap, shared queue; small 3B–8B models; no tool calling; 503 when no worker is online (Radar, tests on the test server).
-- Ask as if posting in a public forum: workers could read prompts (secondary).
+- Volunteer GPUs, shared queue, small models, no tool calling, 503 when no worker is online (Radar and tests on the test server).
+- Volunteer workers could read prompts (secondary). Write prompts as if posting in a public forum.
 
 ## Radar-only providers
 
-OmniRoute Radar lists dozens more free offers. Numbers in [limits.md](limits.md) marked "unverified (Radar)" come only from Radar. Warnings worth repeating:
+OmniRoute Radar lists many more free offers. Their rows in [limits.json](limits.json) are marked "unverified (Radar)". Warnings:
 - Lucidity collects prompts for training by default (opt-out in account settings).
-- onomeo trains and appends "via onomeo.com" to free replies.
-- Kiro, iFlytek, DuckDuckGo web, Meta Muse Spark web, t3.chat: Radar rates their terms "avoid" (third-party or automated use forbidden, or browser-session scraping). Do not use.
-- Daily caps are tiny: Requesty and Routeway 200 requests; Naga and DGrid 100; MegaNova, Kenari, Kiosapi, Septor 50.
+- onomeo trains and appends a credit line to free replies.
+- Kiro, iFlytek, DuckDuckGo web, Meta Muse Spark web and t3.chat: Radar rates their terms "avoid" (third-party or automated use forbidden, or browser-session scraping). Do not use.
 
-## Retired or gone
+## Retired offers
 
 - GitHub Models: retired 2026-07-30 (verified). Do not recommend.
 - Chutes free tier: ended March 2026 (verified).
 
-## Cross-provider rules for requests
+## Rules for any provider
 
-1. Always set `max_tokens`; reasoning models need 4096–8192.
-2. Read both `content` and `reasoning_content`/`reasoning`; empty `content` with `finish_reason: length` means the budget went to thinking.
-3. Send reasoning parameters only in the form the target provider accepts (Groq and Gemini differ). With combos you may not know the target; send `reasoning_effort` only.
-4. For Gemini-family targets keep tool schemas simple: no `$schema`, no `additionalProperties`, no empty-object tools.
-5. Free daily caps are small compared with agent loops; keep the main loop on a paid or subscription route.
+1. Set `max_tokens` on every call. Reasoning models need 4,096 to 8,192.
+2. Read `content` and `reasoning_content` or `reasoning`. Empty `content` with `finish_reason: length` means the budget went to thinking.
+3. Send reasoning fields only in the form the target accepts. Groq and Gemini differ. When the target is a combo, send `reasoning_effort` only.
+4. For Gemini-family targets keep tool schemas simple.
+5. Keep the main loop on a paid or subscription route. Free daily caps are small.

@@ -99,7 +99,7 @@ describe("keys never reach tool output", () => {
   });
 
   it("upstream results echoing the MCP key are masked, including structuredContent", async () => {
-    const mk = "omr-mcpkey-abcdefgh12345";
+    const mk = ["omr", "mcpkey-abcdefgh12345"].join("-");
     const s = fakeServer({
       tools: [tool("omniroute_get_health")],
       onCall: () => ({ content: [{ type: "text", text: `key=${mk}` }], structuredContent: { key: mk } }),

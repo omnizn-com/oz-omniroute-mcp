@@ -38,7 +38,7 @@ Without `--force`, the installer stops if it finds a table it did not write. It 
 
 ## Keys
 
-`setup` asks for the API key, a separate MCP key (optional) and a management key (optional), and saves them in the bridge config file. Instead, you can set `OZ_API_KEY` (and optionally `OZ_MCP_KEY`, `OZ_MANAGE_KEY`) in the shell that starts Codex. Which key to use: [API keys](/docs/API-KEYS.md).
+`setup` asks for the API key, a separate MCP key (optional) and a management key (optional), and saves them in the bridge config file. Instead, you can set `OZ_API_KEY` (and optionally `OZ_MCP_KEY`, `OZ_MANAGE_KEY`) in the shell that starts Codex. Which key to use: [API keys](../API-KEYS.md).
 
 ## Install by hand
 
@@ -54,6 +54,8 @@ Paste `config.toml.snippet` into `config.toml`. Replace `<ABSOLUTE-PATH>` with t
 
 ## Check it
 
+Ask the agent: "Run the OZ OmniRoute self-test". It prints one PASS, FAIL or SKIP line per feature. More: [Getting started](../getting-started.md#1-run-the-self-test). Or check the connection in a terminal:
+
 ```sh
 node ~/.codex/oz-omniroute/oz-omniroute-mcp.mjs doctor
 ```
@@ -65,4 +67,4 @@ node ~/.codex/oz-omniroute/oz-omniroute-mcp.mjs doctor
 - `config.toml` fails to parse after a manual edit: restore the `.bak-*` file.
 - Codex rejects the `env_vars` list: remove `APPDATA` and `XDG_CONFIG_HOME` from it, and run `setup` so the bridge reads its config file.
 
-More: [Troubleshooting](/docs/troubleshooting.md). Status on this platform: [TESTED-VERSIONS.md](/docs/TESTED-VERSIONS.md).
+More: [Troubleshooting](../troubleshooting.md). Status on this platform: [TESTED-VERSIONS.md](../TESTED-VERSIONS.md).

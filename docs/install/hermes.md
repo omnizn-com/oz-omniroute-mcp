@@ -28,7 +28,7 @@ The installer stops if the marker lines were edited or moved. It refuses an inli
 
 ## Keys
 
-`setup` asks for the API key, a separate MCP key (optional) and a management key (optional), and saves them in the bridge config file. Instead, you can put `OZ_API_KEY=...` (and optionally `OZ_MCP_KEY`, `OZ_MANAGE_KEY`) in `~/.hermes/.env`. Which key to use: [API keys](/docs/API-KEYS.md).
+`setup` asks for the API key, a separate MCP key (optional) and a management key (optional), and saves them in the bridge config file. Instead, you can put `OZ_API_KEY=...` (and optionally `OZ_MCP_KEY`, `OZ_MANAGE_KEY`) in `~/.hermes/.env`. Which key to use: [API keys](../API-KEYS.md).
 
 ## Plugin route
 
@@ -40,6 +40,8 @@ Copy the `oz-omniroute/` folder to `~/.hermes/plugins/oz-omniroute`, run `hermes
 
 ## Check it
 
+Ask the agent: "Run the OZ OmniRoute self-test". It prints one PASS, FAIL or SKIP line per feature. More: [Getting started](../getting-started.md#1-run-the-self-test). Or check the connection in a terminal:
+
 ```sh
 node <Hermes home>/oz-omniroute/oz-omniroute-mcp.mjs doctor
 ```
@@ -47,6 +49,6 @@ node <Hermes home>/oz-omniroute/oz-omniroute-mcp.mjs doctor
 ## Problems
 
 - Connection fails at start: raise `connect_timeout`, then run `doctor`.
-- Only `oz_chat` and `oz_models` appear: the API key lacks `mcp:connect` or was not found. Run `setup`, or set it in `~/.hermes/.env`.
+- No `omniroute_*` tools appear, only `oz_*` tools: ask the agent to call `oz_status`, which names the cause and the fix. Common causes: a wrong address or port, or an API key without `mcp:connect` (or not found). Run `setup`, or set it in `~/.hermes/.env`.
 
-More: [Troubleshooting](/docs/troubleshooting.md). Status on this platform: [TESTED-VERSIONS.md](/docs/TESTED-VERSIONS.md).
+More: [Troubleshooting](../troubleshooting.md). Status on this platform: [TESTED-VERSIONS.md](../TESTED-VERSIONS.md).

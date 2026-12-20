@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { writePortable, PLUGIN_NAME } from "../agent-plugin/layout.mjs";
-import { BRAND, copyLegal, copyWithBrand, writeBrandModule } from "../brand.mjs";
+import { BRAND, copyLegal, copyWithBrand, nameWithVersion, writeBrandModule } from "../brand.mjs";
 import { buildBlock, PROVIDER_SNIPPET } from "./install-codex.mjs";
 
 // Output dir doubles as a local Codex marketplace root:
@@ -16,7 +16,7 @@ export default async function build(ctx) {
     JSON.stringify(
       {
         name: BRAND.localMarketplace,
-        interface: { displayName: BRAND.displayName },
+        interface: { displayName: nameWithVersion(version) },
         plugins: [
           { name: PLUGIN_NAME, source: { source: "local", path: `./plugins/${PLUGIN_NAME}` }, policy: { installation: "AVAILABLE" }, category: "Developer Tools" },
         ],

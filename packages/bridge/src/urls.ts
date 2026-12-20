@@ -121,5 +121,5 @@ export function isInsecureRemote(url: string): boolean {
   const u = new URL(url);
   if (u.protocol === "https:") return false;
   const h = u.hostname.replace(/^\[|\]$/g, "");
-  return !(h === "localhost" || h === "::1" || h.startsWith("127.") || h.endsWith(".localhost"));
+  return !(h === "localhost" || h === "::1" || /^127\.\d+\.\d+\.\d+$/.test(h) || h.endsWith(".localhost"));
 }

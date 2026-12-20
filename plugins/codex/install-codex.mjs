@@ -154,6 +154,7 @@ export function main(argv, log = console.log) {
   }
 
   if (!existsSync(srcBundle)) { log(`bundle not found at ${srcBundle}; run this script from the built plugin directory`); return 1; }
+  if (o.skill && !existsSync(srcSkill)) { log(`skill not found at ${srcSkill}; nothing was changed. Unzip the whole plugin folder and run this script from it, or pass --no-skill.`); return 1; }
   const r = mergeToml(old, buildBlock(stableBundle));
   if (r.action === "replaced-unmanaged" && !o.force) {
     log(`config.toml (${cfg}) already has an [mcp_servers.${BRAND.serverKey}] table that this installer did not write. Nothing was changed. Re-run with --force to replace it (a backup is kept), or rename yours.`);

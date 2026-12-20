@@ -43,7 +43,7 @@ export const SKILL_LIST_TOOL = SKILL_LIST_TOOL_NAME;
 export const SKILL_READ_TOOL = SKILL_READ_TOOL_NAME;
 export const SKILL_TOOL_PREFIX = PER_SKILL_TOOL_PREFIX;
 export const SKILL_URI_SCHEME = BRAND_SKILL_URI_SCHEME;
-/** First OmniRoute version whose skill_* tools return SKILL.md text (upstream PR 22607). */
+/** First OmniRoute version whose skill_* tools return SKILL.md text. */
 export const MIN_SKILL_TEXT_VERSION = "3.8.56";
 export const SKILL_TRUNCATION_MARK = "[SKILL.md truncated]";
 /** MCP tool names: letters, digits, `_`, `-`; 64 characters is the safe common limit (OpenAI, Gemini). */
@@ -300,7 +300,7 @@ export function parseIndexMarkdown(text: string): SkillEntry[] {
   const linkRe = /\[([^\]]*)\]\(([^)\s]+)\)/g;
   const stripMd = (s: string) => s.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[`*_]/g, "").trim();
   const skillLink = (line: string): string | undefined => {
-    for (const m of line.matchAll(linkRe)) if (/(^|\/)SKILL\.md$/i.test(m[2])) return decodeURIComponent(m[2]);
+    for (const m of line.matchAll(linkRe)) if (/(^|\/)SKILL\.md$/i.test(m[2])) return safeDecode(m[2]);
     const code = /`([^`]*SKILL\.md)`/i.exec(line);
     return code?.[1];
   };
@@ -355,7 +355,7 @@ export function parseIndexMarkdown(text: string): SkillEntry[] {
     if (/^[-*]\s/.test(line)) {
       const m = /\]\(([^)\s]+)\)|`([^`]+\.[a-z0-9]+)`/i.exec(line);
       const p = m?.[1] ?? m?.[2];
-      if (p && !/^[a-z]+:\/\//i.test(p)) cur.files.push(decodeURIComponent(p));
+      if (p && !/^[a-z]+:\/\//i.test(p)) cur.files.push(safeDecode(p));
       continue;
     }
     if (!cur.description && !line.startsWith("|") && !line.startsWith(">")) cur.description = stripMd(line);
@@ -436,6 +436,15 @@ export function mimeFor(path: string): string {
 
 export function skillUri(slug: string, file: string): string {
   return `${SKILL_URI_SCHEME}://${encodeURIComponent(slug)}/${file.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+/** A link such as "50%_off.md" is not valid percent-encoding: use it as written. */
+function safeDecode(s: string): string {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
 }
 
 export function parseSkillUri(uri: string): { slug: string; file: string } | undefined {
@@ -603,6 +612,13 @@ export class SkillCatalog {
         : `the MCP server has no ${CORPUS_READ_TOOL} tool`;
     }
 
+    if (transient && this.indexSource && this.entries.length > 0) {
+      // Keep the last good catalog over a network blip; retry after the TTL.
+      this.corpusError = corpusError;
+      this.loadedAt = this.now();
+      return;
+    }
+
     // Upstream skill_* tools (OmniRoute ≥ 3.8.56): link to corpus entries, or add text-only entries.
     const byKey = new Map<string, SkillEntry>();
     for (const e of entries) {
@@ -626,13 +642,6 @@ export class SkillCatalog {
         entries.push(e);
         byKey.set(key, e);
       }
-    }
-
-    if (entries.length === 0 && transient && this.entries.length > 0) {
-      // Keep the last good catalog over a network blip; retry after the TTL.
-      this.corpusError = corpusError;
-      this.loadedAt = this.now();
-      return;
     }
 
     // Unique slugs, tool names and prompt names.
@@ -684,6 +693,10 @@ export class SkillCatalog {
       const reported = chunk.startLine !== undefined && chunk.endLine !== undefined ? chunk.endLine - chunk.startLine + 1 : undefined;
       if (reported !== undefined && reported >= 0 && reported < lines.length) lines = lines.slice(0, reported);
       if (lines.length > want) lines = lines.slice(0, want);
+      if (!lines.length) {
+        ended = true; // an empty range would repeat the same read
+        break;
+      }
       const size = Buffer.byteLength(lines.join("\n"), "utf8") + (parts.length ? 1 : 0);
       if (bytes + size > caps.maxBytes) {
         // Keep whole lines up to the byte cap.

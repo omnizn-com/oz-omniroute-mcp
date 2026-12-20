@@ -8,6 +8,7 @@
  * Keys are never taken from command-line arguments: interactive input, env, or
  * `--keys-stdin` (lines NAME=VALUE).
  */
+import { randomBytes } from "node:crypto";
 import { createInterface, type Interface } from "node:readline/promises";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -106,9 +107,9 @@ export function writeConfigFile(path: string, file: ConfigFile, platform: NodeJS
   // Write a private temp file and rename it over the old one: the keys are never in a file
   // others can read (an existing 0644 file is replaced, not rewritten in place), and a crash
   // mid-write cannot leave a half-written config.
-  const tmp = `${path}.${process.pid}.tmp`;
+  const tmp = `${path}.${randomBytes(4).toString("hex")}.tmp`;
   try {
-    writeFileSync(tmp, JSON.stringify(file, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
+    writeFileSync(tmp, JSON.stringify(file, null, 2) + "\n", { encoding: "utf8", mode: 0o600, flag: "wx" });
     if (platform !== "win32") chmodSync(tmp, 0o600); // umask cannot widen it, but be explicit
     renameSync(tmp, path);
   } finally {
@@ -311,18 +312,12 @@ export async function runSetup(opts: SetupOptions): Promise<number> {
   return code;
 }
 
-/** Keep settings setup does not ask about (allow/deny globs, timeout, …). */
-function existingExtras(l: LoadedConfig): ConfigFile {
-  const keep: ConfigFile = {};
-  if (l.sources.toolAllow === "file") keep.toolAllow = l.config.toolAllow;
-  if (l.sources.toolDeny === "file") keep.toolDeny = l.config.toolDeny;
-  if (l.sources.timeoutMs === "file") keep.timeoutMs = l.config.timeoutMs;
-  if (l.sources.stripAdditionalProperties === "file") keep.stripAdditionalProperties = l.config.stripAdditionalProperties;
-  if (l.sources.logLevel === "file") keep.logLevel = l.config.logLevel;
-  if (l.sources.skillTools === "file") keep.skillTools = l.config.skillTools;
-  if (l.sources.showUpstreamSkillTools === "file") keep.showUpstreamSkillTools = l.config.showUpstreamSkillTools;
-  if (l.sources.maxResponseBytes === "file") keep.maxResponseBytes = l.config.maxResponseBytes;
-  if (l.sources.maxResultBytes === "file") keep.maxResultBytes = l.config.maxResultBytes;
-  if (l.sources.chatBudgetMs === "file") keep.chatBudgetMs = l.config.chatBudgetMs;
-  return keep;
+/** Settings setup does not ask about. Every one is kept, so a new setup never loosens a restriction. */
+const KEPT = [
+  "toolAllow", "toolDeny", "timeoutMs", "stripAdditionalProperties", "logLevel", "skillTools", "showUpstreamSkillTools",
+  "maxResponseBytes", "maxResultBytes", "chatBudgetMs", "providerPlans", "fileRoots", "fileMaxBytes", "filesMaxTotal",
+] as const;
+
+export function existingExtras(l: LoadedConfig): ConfigFile {
+  return Object.fromEntries(KEPT.filter((k) => l.sources[k] === "file").map((k) => [k, l.config[k]])) as ConfigFile;
 }

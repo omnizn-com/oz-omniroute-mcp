@@ -29,6 +29,9 @@ export function bundledPackageDirs(inputs) {
   return [...dirs].sort();
 }
 
+/** Git may check text files out with CRLF on Windows; the output always uses LF. */
+const readText = (p) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
+
 /** { name, version, license, homepage, text } for one installed package. */
 export function readPackage(dir) {
   const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
@@ -39,7 +42,7 @@ export function readPackage(dir) {
     version: pkg.version,
     license: typeof pkg.license === "string" ? pkg.license : pkg.license?.type ?? "UNKNOWN",
     homepage: pkg.homepage ?? repo?.replace(/^git\+/, "").replace(/\.git$/, ""),
-    text: file ? readFileSync(join(dir, file), "utf8").trim() : undefined,
+    text: file ? readText(join(dir, file)).trim() : undefined,
   };
 }
 
@@ -91,10 +94,10 @@ function main() {
   // Input paths are relative to packages/bridge, where esbuild ran.
   const packages = bundledPackageDirs(inputs).map((d) => readPackage(resolve(root, "packages/bridge", d)));
   const byName = new Map(packages.map((p) => [`${p.name}@${p.version}`, p]));
-  const text = renderNotices([...byName.values()].sort((a, b) => a.name.localeCompare(b.name)), readFileSync(join(root, "scripts/notices/OmniRoute-LICENSE.txt"), "utf8"));
+  const text = renderNotices([...byName.values()].sort((a, b) => a.name.localeCompare(b.name)), readText(join(root, "scripts/notices/OmniRoute-LICENSE.txt")));
   const target = join(root, "THIRD-PARTY-NOTICES.md");
   if (process.argv.includes("--check")) {
-    const cur = existsSync(target) ? readFileSync(target, "utf8") : "";
+    const cur = existsSync(target) ? readText(target) : "";
     if (cur !== text) {
       console.error("THIRD-PARTY-NOTICES.md is out of date. Run: node scripts/gen-notices.mjs");
       return 1;

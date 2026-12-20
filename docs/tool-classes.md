@@ -6,13 +6,13 @@ Source inventory: OmniRoute 3.8.55, 126 tools (test/fixtures/omniroute-3.8.55-to
 
 Profiles: `read` (default) = read; `standard` = read + execute; `admin` = + write; `full` = + destructive; `none` = nothing (use with OZ_TOOL_ALLOW). Allow globs add tools; deny globs always win.
 
-Counts (rows below, including the skill_* and oz_skill__* patterns and the bridge tools): read 69, execute 9, write 29, destructive 9.
+Counts (rows below, including the skill_* and oz_skill__* patterns and the bridge tools): read 71, execute 10, write 31, destructive 9.
 
-Needs manage key: the tool fails on a normal key. With the optional management key set, the bridge calls these tools (only these) through a separate session that uses it.
+Needs manage key: the tool fails on a normal key. With the optional management key set, the bridge calls these tools through a separate session that uses it. "For details" marks a tool that answers on a normal key but leaves parts out; it uses the same session when the management key is set. No other tool gets that key.
 
 | Tool | Class | Scopes | Needs manage key | Note |
 |---|---|---|---|---|
-| `omniroute_get_health` | read | read:health |  |  |
+| `omniroute_get_health` | read | read:health | for details |  |
 | `omniroute_list_combos` | read | read:combos | yes |  |
 | `omniroute_get_combo_metrics` | read | read:combos |  |  |
 | `omniroute_switch_combo` | write | write:combos |  |  |
@@ -124,7 +124,12 @@ Needs manage key: the tool fails on a normal key. With the optional management k
 | `obsidian_sync_resolve_conflict` | destructive | write:obsidian |  | discards one version |
 | `oz_skill__*` | read | none |  | bridge tool, one per installed skill when OZ_SKILL_TOOLS=per-skill; same as oz_skill_read |
 | `skill_*` | execute | execute:skills |  | one tool per installed skill; runs a server-side handler. Hidden by default where it returns no text (OmniRoute < 3.8.56): OZ_SHOW_UPSTREAM_SKILL_TOOLS |
-| `oz_chat` | execute | none |  | bridge tool: POST {proxy}/chat/completions with the API key |
+| `oz_chat` | execute | none |  | bridge tool: POST {proxy}/chat/completions with the API key; input_files reads and output_file writes local files inside the allowed folders only |
 | `oz_models` | read | none |  | bridge tool: GET {proxy}/models |
 | `oz_skill_list` | read | none |  | bridge tool: installed skills from the Local Corpus index.json (needs read:local-corpus) or OmniRoute 3.8.56+ skill_* tools |
 | `oz_skill_read` | read | none |  | bridge tool: a skill's SKILL.md or linked file, paged through local_corpus_read; prefers OmniRoute 3.8.56+ skill_* text |
+| `oz_status` | read | none |  | bridge tool: connection report (addresses, which keys are set, GET {proxy}/models, last MCP connect result); listed in every profile, including none |
+| `oz_profile` | read | none |  | bridge tool: provider plans from the local profile file, the PROVIDER_PLANS setting and GET {proxy}/models |
+| `oz_profile_set` | write | none |  | bridge tool: writes only the local profile file, never the server, so it is offered in every profile except none (like all bridge tools); call it only after the user states the plan |
+| `oz_worklog` | write | none |  | bridge tool: writes only local work logs in .oz-work/, never the server, so it is offered in every profile except none |
+| `oz_selftest` | execute | none |  | bridge tool: one PASS, FAIL or SKIP line per check; sends one short prompt to one model; listed in every profile, including none |

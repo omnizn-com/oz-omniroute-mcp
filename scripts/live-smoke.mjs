@@ -12,13 +12,22 @@ const waiters = new Map();
 p.stdout.on("data", (d) => { buf += d; let i; while ((i = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); try { const m = JSON.parse(l); if (waiters.has(m.id)) { waiters.get(m.id)(m); waiters.delete(m.id); } } catch {} } });
 p.stderr.on("data", (d) => { err += d; });
 let id = 0;
-const rpc = (method, params, ms = 180000) => new Promise((res) => { const n = ++id; waiters.set(n, res); p.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: n, method, params }) + "\n"); setTimeout(() => { if (waiters.has(n)) { waiters.delete(n); res({ timeout: true }); } }, ms); });
+const rpc = (method, params, ms = 180000) => new Promise((res) => {
+  const n = ++id;
+  const timer = setTimeout(() => { waiters.delete(n); res({ timeout: true }); }, ms);
+  waiters.set(n, (m) => { clearTimeout(timer); res(m); });
+  p.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: n, method, params }) + "\n");
+});
+// A bridge that died answers nothing more: stop instead of waiting for every timeout.
+let done = false;
+p.on("exit", (code) => { if (!done) { console.error(`The bridge stopped early (exit code ${code}).`); process.exit(1); } });
 const text = (r) => (r?.result?.content ?? []).map((c) => c.text).join("\n");
 const report = {};
 const t0 = Date.now();
 const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "live-smoke", version: "0" } });
 report.server = init.result?.serverInfo;
 p.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
+console.error("Waiting 12 s for the bridge to connect and read the skill index…");
 await new Promise((r) => setTimeout(r, 12000));
 const tl = await rpc("tools/list", {});
 const names = (tl.result?.tools ?? []).map((t) => t.name);
@@ -48,7 +57,9 @@ const keys = ["API_KEY", "MCP_KEY", "MANAGE_KEY"]
   .filter(Boolean);
 report.stderrLeaksKey = keys.some((k) => err.includes(k) || JSON.stringify(report).includes(k));
 report.stderrTail = err.split("\n").slice(-12).join("\n");
+done = true;
 p.kill();
+if (report.stderrLeaksKey || !report.server || !report.toolCount) process.exitCode = 1;
 // Never print a key, even when the bridge leaked one (that is what stderrLeaksKey reports).
 let out = JSON.stringify(report, null, 2);
 for (const k of keys) out = out.split(k).join("****");

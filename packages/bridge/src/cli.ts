@@ -8,8 +8,9 @@ import { parseArgs } from "node:util";
 import { loadConfig } from "./config.js";
 import { formatReport, formatReportJson, runDoctor } from "./doctor.js";
 import { applyLimits, formatLimitsTable, loadLimits } from "./limits.js";
-import { log, setLogLevel } from "./log.js";
-import { serve } from "./server.js";
+import { log, redact, setLogLevel } from "./log.js";
+import { formatSelftest, runSelftest } from "./selftest.js";
+import { Bridge, serve } from "./server.js";
 import { runSetup } from "./setup.js";
 import { VERSION } from "./version.js";
 import { BRAND, BRIDGE_NAME, CHAT_TOOL_NAME, CONFIG_DIR, DISPLAY_NAME, MADE_BY, envName } from "./brand.js";
@@ -25,9 +26,10 @@ ${BRAND.compatibility} ${BRAND.disclaimer}
 Usage:
   ${B} serve [--config <file>]          stdio MCP server (what agents run)
   ${B} doctor [--json] [--config <file>] check URLs, keys, transport, tools
+  ${B} selftest [--model <id>] [--json] [--config <file>] one PASS or FAIL line per feature; sends one short prompt
   ${B} setup [options]                  ask for server + keys, test, save config
   ${B} limits show [--provider <p>] [--file <limits.json>] [--json]
-  ${B} limits apply --connection <id> --provider <p> [--model <m>] [--file <f>] [--base-url <url>] [--yes]
+  ${B} limits apply --connection <id> --provider <p> [--model <m>] [--plan free|paid|bundled] [--file <f>] [--base-url <url>] [--yes]
   ${B} version | help
 
 setup options:
@@ -42,7 +44,7 @@ Keys:
   API key (${envName("API_KEY")}): chat, model lists, and MCP unless a separate MCP key is set.
   Give it the mcp:connect scope and read scopes. Do not use a manage key.
   Separate MCP key (${envName("MCP_KEY")}): optional; blank reuses the API key.
-  Management key (${envName("MANAGE_KEY")}): optional; only for ${[...NEEDS_MANAGE_KEY].join(", ")}
+  Management key (${envName("MANAGE_KEY")}): optional; only for ${[...NEEDS_MANAGE_KEY].join(", ")} and the details in omniroute_get_health
   and "limits apply". Never used for write tools.
   Key guide: ${BRAND.docsUrl}/API-KEYS.md
 
@@ -65,6 +67,10 @@ Environment (overrides the config file; empty values count as unset):
   ${E("DEFAULT_MODEL")}model for ${CHAT_TOOL_NAME}
   ${E("FALLBACK_MODELS")}comma list tried in order on timeout/5xx/429
   ${E("STRIP_ADDITIONAL_PROPERTIES")}1 to drop additionalProperties from tool schemas
+  ${E("PROVIDER_PLANS")}your plan per provider, e.g. "google=paid, groq=free"
+  ${E("FILE_ROOTS")}folders ${CHAT_TOOL_NAME} may read and write (comma or semicolon list), or off; default: the project folder
+  ${E("FILE_MAX_BYTES")}largest input file, default 262144
+  ${E("FILES_MAX_TOTAL")}all input files of one call, default 1048576
   ${E("SKILL_TOOLS")}catalog (default) | per-skill | off
   ${E("SHOW_UPSTREAM_SKILL_TOOLS")}auto (default) | show | hide
   ${E("LOG_LEVEL")}error | warn | info (default) | debug   (stderr only)
@@ -98,6 +104,20 @@ export async function main(argv: string[]): Promise<number> {
       const report = await runDoctor(loaded);
       process.stdout.write((values.json ? formatReportJson(report) : formatReport(report)) + "\n");
       return report.ok ? 0 : 1;
+    }
+    case "selftest": {
+      const { values } = parseArgs({ args: rest, options: { config: { type: "string" }, json: { type: "boolean" }, model: { type: "string" } }, strict: true });
+      const loaded = loadConfig({ configPath: values.config });
+      setLogLevel(loaded.config.logLevel ?? "error");
+      const bridge = new Bridge(loaded);
+      try {
+        const report = await runSelftest(bridge, { model: values.model });
+        process.stdout.write((values.json ? redact(JSON.stringify(report, null, 2)) : formatSelftest(report)) + "\n");
+        return report.ok ? 0 : 1;
+      } finally {
+        await bridge.upstream?.close().catch(() => undefined);
+        await bridge.manageUpstream?.close().catch(() => undefined);
+      }
     }
     case "setup": {
       const { values } = parseArgs({
@@ -148,6 +168,7 @@ export async function main(argv: string[]): Promise<number> {
           file: { type: "string" },
           provider: { type: "string" },
           model: { type: "string" },
+          plan: { type: "string" },
           connection: { type: "string" },
           "base-url": { type: "string" },
           yes: { type: "boolean" },
@@ -169,7 +190,7 @@ export async function main(argv: string[]): Promise<number> {
           process.stderr.write("limits apply needs --connection <id> and --provider <name>.\n");
           return 2;
         }
-        return applyLimits({ connection: values.connection, provider: values.provider, model: values.model, file: values.file, yes: values.yes, baseUrl: values["base-url"] });
+        return applyLimits({ connection: values.connection, provider: values.provider, model: values.model, plan: values.plan, file: values.file, yes: values.yes, baseUrl: values["base-url"] });
       }
       process.stderr.write(`Usage: ${BRIDGE_NAME} limits show|apply …\n`);
       return 2;

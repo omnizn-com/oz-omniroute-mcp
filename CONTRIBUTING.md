@@ -50,6 +50,17 @@ Add a test for every bug fix and every new behaviour. Never put a real key, serv
 - User-facing text: short sentences, exact steps, no filler. Error messages say what to do next.
 - Names and prefixes come from `brand.json` through `packages/bridge/src/brand.ts` or `plugins/brand.mjs`. Do not hard-code them.
 
+## Updating provider facts
+
+Provider limits and data terms live in `skills/oz-omniroute-guide/references/limits.json` and `privacy.json`. Each row has `checked` (the date you read the provider's page), `verify_at` (the page), `page_date` (the page's own "last updated" date, or "none shown") and `status`.
+
+1. Open the row's `verify_at` link and compare. Mark anything you could not confirm as unverified; do not state it as fact.
+2. Update the row and set `checked` to today.
+3. Run `node scripts/gen-skill-tables.mjs` to rewrite the tables in `limits.md` and `privacy.md`. Never edit those tables by hand; a test fails when they differ from the JSON.
+4. `node scripts/check-freshness.mjs` lists rows not checked in the last 45 days. CI runs it as a warning.
+
+Keep numbers out of `SKILL.md`. A test checks this.
+
 ## Adding a platform
 
 1. Create `plugins/<name>/build.mjs`. It default-exports `async function build({ root, bundlePath, skillDir, outDir, version })`, copies the bundle and the skill into `outDir`, and calls `copyLegal(outDir)` from `plugins/brand.mjs`.

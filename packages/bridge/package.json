@@ -1,6 +1,6 @@
 {
   "name": "oz-omniroute-mcp",
-  "version": "0.3.0",
+  "version": "0.3.3",
   "description": "Stdio MCP bridge and CLI of OZ OmniRoute MCP Client by OmniZen Apps: chat with model fallback through an OpenAI-compatible proxy, OmniRoute MCP tools with tool profiles, and session recovery.",
   "author": "OmniZen Apps (https://apps.omnizn.com)",
   "license": "MIT",

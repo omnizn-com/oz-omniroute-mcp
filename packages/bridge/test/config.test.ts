@@ -161,6 +161,27 @@ describe("keys", () => {
     expect(l.config.mcpKey).toBe("api-key-1234");
     expect(l.config.manageKey).toBeUndefined();
   });
+
+  it("the API key pasted again into the optional fields counts as reuse (Antigravity's dialog insists on a value)", () => {
+    const same = loadConfig({
+      env: { [E("BASE_URL")]: "h", [E("API_KEY")]: "api-key-1234", [E("MCP_KEY")]: "api-key-1234", [E("MANAGE_KEY")]: "api-key-1234" },
+      configPath: "/n",
+      readFile: none,
+    });
+    expect(same.config.mcpKey).toBe("api-key-1234");
+    expect(same.sources.mcpKey).toBe("apiKey");
+    // The MCP session already uses this key, so a management session with it would add nothing.
+    expect(same.config.manageKey).toBeUndefined();
+    expect(same.sources.manageKey).toBe("default");
+    expect(same.warnings.some((w) => /management key is the same as the MCP key/.test(w))).toBe(true);
+    // A management key that differs from the MCP key is kept, even when it equals the API key.
+    const split = loadConfig({
+      env: { [E("BASE_URL")]: "h", [E("API_KEY")]: "api-key-1234", [E("MCP_KEY")]: "mcp-key-5678", [E("MANAGE_KEY")]: "api-key-1234" },
+      configPath: "/n",
+      readFile: none,
+    });
+    expect(split.config.manageKey).toBe("api-key-1234");
+  });
 });
 
 describe("helpers", () => {

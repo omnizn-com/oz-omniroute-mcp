@@ -36,7 +36,7 @@ Then save your settings. Either run:
 node ~/.config/opencode/oz-omniroute/oz-omniroute-mcp.mjs setup
 ```
 
-or set these in the shell that starts OpenCode: `OZ_BASE_URL`, `OZ_API_KEY`, and optionally `OZ_MCP_KEY`, `OZ_MANAGE_KEY`, `OZ_TOOL_PROFILE`. The bridge treats empty values as unset. Which key to use: [API keys](/docs/API-KEYS.md).
+or set these in the shell that starts OpenCode: `OZ_BASE_URL`, `OZ_API_KEY`, and optionally `OZ_MCP_KEY`, `OZ_MANAGE_KEY`, `OZ_TOOL_PROFILE`. The bridge treats empty values as unset. Which key to use: [API keys](../API-KEYS.md).
 
 ## Option B: paste the snippet
 
@@ -70,6 +70,8 @@ This adds `providers.oz-omniroute` (V2) or `provider.oz-omniroute` (V1), reading
 
 ## Check it
 
+Ask the agent: "Run the OZ OmniRoute self-test". It prints one PASS, FAIL or SKIP line per feature. More: [Getting started](../getting-started.md#1-run-the-self-test). Or check the connection in a terminal:
+
 ```sh
 node ~/.config/opencode/oz-omniroute/oz-omniroute-mcp.mjs doctor
 ```
@@ -79,4 +81,4 @@ node ~/.config/opencode/oz-omniroute/oz-omniroute-mcp.mjs doctor
 - No `oz-omniroute` tools: run `doctor`. If OpenCode does not pass `{env:VAR}` values to the bridge, run `setup` so the bridge reads its config file.
 - Two `oz-omniroute` servers: you used both Option A and Option C. Remove one.
 
-More: [Troubleshooting](/docs/troubleshooting.md). Status on this platform: [TESTED-VERSIONS.md](/docs/TESTED-VERSIONS.md).
+More: [Troubleshooting](../troubleshooting.md). Status on this platform: [TESTED-VERSIONS.md](../TESTED-VERSIONS.md).

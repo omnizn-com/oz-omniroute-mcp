@@ -1,7 +1,7 @@
 // OpenCode: V2 + V1 config snippets, V2 plugin package, installer, bridge, skill.
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { BRAND, copyLegal, copyWithBrand, writeBrandModule } from "../brand.mjs";
+import { BRAND, copyLegal, copyWithBrand, withVersion, writeBrandModule } from "../brand.mjs";
 import { mcpEntry, providerEntry } from "./install-lib.mjs";
 
 export default async function build({ root, bundlePath, skillDir, outDir, version }) {
@@ -22,7 +22,7 @@ export default async function build({ root, bundlePath, skillDir, outDir, versio
   writeBrandModule(pdir);
   copyLegal(pdir);
   const pkg = JSON.parse(readFileSync(join(src, "plugin/package.json"), "utf8"));
-  writeFileSync(join(pdir, "package.json"), JSON.stringify({ ...pkg, name: `opencode-${BRAND.slug}`, version, author: BRAND.authorString, homepage: BRAND.homepage, repository: BRAND.repository }, null, 2) + "\n");
+  writeFileSync(join(pdir, "package.json"), JSON.stringify({ ...pkg, name: `opencode-${BRAND.slug}`, version, description: withVersion(version, BRAND.shortDescription), author: BRAND.authorString, homepage: BRAND.homepage, repository: BRAND.repository }, null, 2) + "\n");
   cpSync(bundlePath, join(pdir, "server", BRAND.bundleFile));
   cpSync(skillDir, join(pdir, "skills", BRAND.skillName), { recursive: true });
   // Snippets use the placeholder path; the installer writes the real one.

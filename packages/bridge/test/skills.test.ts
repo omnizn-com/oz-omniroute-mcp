@@ -487,8 +487,8 @@ describe("Bridge skill tools", () => {
 
   it("profile none and deny globs hide the skill tools; off disables them", async () => {
     const none = bridgeWith({}, { [E("TOOL_PROFILE")]: "none" }).bridge;
-    expect((await none.listTools()).map((t) => t.name)).toEqual([]);
-    expect(await none.listPrompts()).toEqual([]);
+    expect((await none.listTools()).map((t) => t.name)).toEqual(["oz_status", "oz_selftest"]);
+    expect((await none.listPrompts()).map((p) => p.name)).toEqual(["selftest"]);
     const deny = bridgeWith({}, { [E("TOOL_DENY")]: `${SKILL_LIST_TOOL_NAME.replace(/list$/, "")}*` }).bridge;
     expect((await deny.listTools()).some((t) => t.name.startsWith(SKILL_LIST_TOOL_NAME.replace(/list$/, "")))).toBe(false);
     const off = bridgeWith({}, { [E("SKILL_TOOLS")]: "off" }).bridge;
@@ -540,8 +540,8 @@ describe("MCP prompts and resources", () => {
     expect(client.getServerCapabilities()?.prompts).toBeDefined();
 
     const prompts = await client.listPrompts();
-    expect(prompts.prompts.map((p) => p.name)).toEqual(["cloudflare", "it-service-manager", "azure-quotas", "azure-compliance"]);
-    expect(prompts.prompts[1]).toMatchObject({ title: "IT Service Manager", description: "ITIL service management practices." });
+    expect(prompts.prompts.map((p) => p.name)).toEqual(["selftest", "cloudflare", "it-service-manager", "azure-quotas", "azure-compliance"]);
+    expect(prompts.prompts[2]).toMatchObject({ title: "IT Service Manager", description: "ITIL service management practices." });
     const p = await client.getPrompt({ name: "it-service-manager" });
     const body = (p.messages[0].content as { text: string }).text;
     expect(body).toMatch(/lines 1–950 of 950/);

@@ -3,6 +3,7 @@
  * to stderr. Secrets are redacted before anything is written.
  */
 import { BRIDGE_NAME } from "./brand.js";
+import { KEY_SHAPES } from "./keypatterns.js";
 
 const secrets = new Set<string>();
 
@@ -41,6 +42,7 @@ export function redact(text: string): string {
   let out = redactSecrets(text);
   out = out.replace(/(Bearer\s+)(?!\*{4})[^\s"',]+/gi, "$1****");
   out = out.replace(/\b(sk|oma|omr)-[A-Za-z0-9_-]{8,}/g, (m) => maskKey(m));
+  for (const p of KEY_SHAPES) out = out.replace(p.re, "****");
   return out;
 }
 

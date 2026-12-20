@@ -45,7 +45,7 @@ describe("brand", () => {
   });
 
   it("bridge tools carry the prefix", () => {
-    expect(Object.keys(BRIDGE_TOOLS).sort()).toEqual([`${P}chat`, `${P}models`, `${P}skill_list`, `${P}skill_read`]);
+    expect(Object.keys(BRIDGE_TOOLS).sort()).toEqual([`${P}chat`, `${P}models`, `${P}profile`, `${P}profile_set`, `${P}selftest`, `${P}skill_list`, `${P}skill_read`, `${P}status`, `${P}worklog`]);
     expect([...PROXY_TOOLS]).toEqual([`${P}chat`, `${P}models`]);
   });
 

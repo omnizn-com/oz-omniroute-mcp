@@ -23,6 +23,7 @@ export const PATTERNS_FILE = ".private-patterns.txt";
 export const PATH_PATTERNS = [
   { name: "Windows user folder", re: /\b[A-Z]:[\\/]+Users[\\/]+(?!(?:you|u|me|user|username|name|public)\b|[<%$*{.])[^\\/\s"'`]+/i },
   { name: "local project path", re: /\b[CD]:[\\/]+proj\b/i },
+  { name: "home folder", re: /(?<![\w.~-])\/(?:home|Users)\/(?!(?:you|u|me|user|username|name|runner|node|shared)\b|[<%$*{.])[A-Za-z0-9_.-]+/ },
   { name: "session link", re: /claude\.ai\/code\/session_/ },
 ];
 
@@ -53,11 +54,22 @@ export function loadPatterns(repo = root) {
   return existsSync(file) ? parsePatterns(readFileSync(file, "utf8")) : undefined;
 }
 
-/** Strings shaped like real credentials. */
+/** Strings shaped like real credentials. The same shapes as packages/bridge/src/keypatterns.ts; files.test.ts compares them. */
 export const KEY_PATTERNS = [
   { name: "sk- key", re: /\bsk-[A-Za-z0-9_-]{16,}/ },
   { name: "GitHub token", re: /\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}/ },
-  { name: "bearer token", re: /Bearer [A-Za-z0-9]{20,}/ },
+  { name: "bearer token", re: /\bBearer[ \t]+(?=[A-Za-z._~+/-]*\d)[A-Za-z0-9._~+/-]{20,}/i },
+  { name: "private key", re: /-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----/ },
+  { name: "provider key", re: /\b(?:gsk_|hf_|nvapi-|csk-|xai-)[A-Za-z0-9_-]{20,}/ },
+  { name: "OmniRoute key", re: /\b(?:oma|omr)-[A-Za-z0-9_-]{16,}/ },
+  { name: "Google key", re: /\bAIza[A-Za-z0-9_-]{30,}|\bGOCSPX-[A-Za-z0-9_-]{20,}|\bya29\.[A-Za-z0-9_-]{20,}/ },
+  { name: "GitLab token", re: /\bglpat-[A-Za-z0-9_-]{20,}/ },
+  { name: "package registry token", re: /\bnpm_[A-Za-z0-9]{30,}|\bpypi-[A-Za-z0-9_-]{40,}/ },
+  { name: "Stripe key", re: /\b[sr]k_(?:live|test)_[A-Za-z0-9]{16,}/ },
+  { name: "SendGrid key", re: /\bSG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/ },
+  { name: "Slack token", re: /\bxox[a-z]-[A-Za-z0-9-]{10,}/ },
+  { name: "AWS access key", re: /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/ },
+  { name: "JSON web token", re: /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/ },
 ];
 
 /**

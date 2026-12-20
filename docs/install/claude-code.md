@@ -20,10 +20,11 @@ claude plugin install oz-omniroute@omnizen-apps
 
 Or inside a Claude Code session: `/plugin marketplace add <path>/oz-omniroute-claude-code`, then `/plugin install oz-omniroute@omnizen-apps`, then `/reload-plugins`.
 
-Claude Code then asks for the settings: server address, API key, separate MCP key (optional), management key (optional), and optional URL overrides, transport mode, tool profile and models. Leave an optional field blank to use its default. Claude Code stores the keys as sensitive values. Which key to use: [API keys](/docs/API-KEYS.md).
+Claude Code then asks for the settings: server address, API key, separate MCP key (optional), management key (optional), provider plans (optional), and optional URL overrides, transport mode, tool profile and models. Leave an optional field blank to use its default. Claude Code stores the keys as sensitive values. Which key to use: [API keys](../API-KEYS.md).
 
 ## Check it
 
+- Type `/oz-omniroute:selftest`. It prints one PASS, FAIL or SKIP line per feature. More: [Getting started](../getting-started.md#1-run-the-self-test).
 - In a session, `/mcp` should list `oz-omniroute` as connected.
 - Ask Claude to call `oz_models`.
 - In a terminal: `node "<path>/oz-omniroute-claude-code/plugins/oz-omniroute/server/oz-omniroute-mcp.mjs" doctor`. The terminal does not see the values you typed into Claude Code, so run `setup` with the same program first, or set the `OZ_*` variables in that terminal.
@@ -53,8 +54,8 @@ The config file written by `setup` stays. Delete it to remove the saved keys (pa
 
 ## Problems
 
-- Only `oz_chat` and `oz_models` appear: the API key lacks `mcp:connect`, or the separate MCP key is wrong. Run `doctor`.
+- No `omniroute_*` tools appear, only `oz_*` tools: ask the agent to call `oz_status`, which names the cause and the fix. Common causes: a wrong address or port, MCP disabled on the server, or an API key without `mcp:connect`. Run `doctor`.
 - A tool explains that it needs a management key: set the optional management key, or skip that tool.
 - `node` is not found: install Node.js 20 or later and restart Claude Code.
 
-More: [Troubleshooting](/docs/troubleshooting.md). Tested versions: [TESTED-VERSIONS.md](/docs/TESTED-VERSIONS.md).
+More: [Troubleshooting](../troubleshooting.md). Tested versions: [TESTED-VERSIONS.md](../TESTED-VERSIONS.md).

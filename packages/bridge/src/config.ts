@@ -45,6 +45,10 @@ export const ENV_SUFFIX = {
   maxResponseBytes: "MAX_RESPONSE_BYTES",
   maxResultBytes: "MAX_RESULT_BYTES",
   chatBudgetMs: "CHAT_BUDGET_MS",
+  providerPlans: "PROVIDER_PLANS",
+  fileRoots: "FILE_ROOTS",
+  fileMaxBytes: "FILE_MAX_BYTES",
+  filesMaxTotal: "FILES_MAX_TOTAL",
 } as const;
 
 export type ConfigField = keyof typeof ENV_SUFFIX;
@@ -78,6 +82,9 @@ export const DEFAULT_MAX_RESULT_BYTES = 256 * 1024;
 export const MIN_MAX_RESULT_BYTES = 1_024;
 /** Overall time for one chat tool call across all models and retries; below Codex's 130 s tool timeout. */
 export const DEFAULT_CHAT_BUDGET_MS = 110_000;
+/** Largest single file, and all files together, that one chat call may send. */
+export const DEFAULT_FILE_MAX_BYTES = 256 * 1024;
+export const DEFAULT_FILES_MAX_TOTAL = 1_048_576;
 
 export interface BridgeConfig {
   baseUrl?: string;
@@ -103,6 +110,12 @@ export interface BridgeConfig {
   maxResponseBytes: number;
   maxResultBytes: number;
   chatBudgetMs: number;
+  /** Raw "Provider plans" setting, e.g. "google=bundled:Pro, groq=free"; parsed by profile.ts. */
+  providerPlans?: string;
+  /** Folders the chat and work-log tools may use, separated by commas or semicolons; parsed by files.ts. */
+  fileRoots?: string;
+  fileMaxBytes: number;
+  filesMaxTotal: number;
 }
 
 export interface LoadedConfig {
@@ -147,6 +160,10 @@ export const ConfigFileSchema = z.object({
   maxResponseBytes: z.union([z.number(), z.string()]).optional(),
   maxResultBytes: z.union([z.number(), z.string()]).optional(),
   chatBudgetMs: z.union([z.number(), z.string()]).optional(),
+  providerPlans: stringOrList.optional(),
+  fileRoots: stringOrList.optional(),
+  fileMaxBytes: z.union([z.number(), z.string()]).optional(),
+  filesMaxTotal: z.union([z.number(), z.string()]).optional(),
 });
 export type ConfigFile = z.infer<typeof ConfigFileSchema>;
 
@@ -241,6 +258,7 @@ export function loadConfig(opts: LoadOptions = {}): LoadedConfig {
       return undefined;
     }
   };
+  let configFileBroken = false;
   const rawText = tryRead(configPath);
   if (rawText !== undefined) {
     configFileFound = true;
@@ -248,7 +266,8 @@ export function loadConfig(opts: LoadOptions = {}): LoadedConfig {
       const json: unknown = JSON.parse(rawText);
       const parsed = ConfigFileSchema.safeParse(json);
       if (!parsed.success) {
-        warnings.push(`Config file ${configPath} is invalid and was ignored: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
+        configFileBroken = true;
+        warnings.push(`Config file ${configPath} is invalid and was ignored (file access is off until it is fixed): ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
       } else {
         file = parsed.data;
         if ((cleanValue(file.apiKey) || cleanValue(file.mcpKey) || cleanValue(file.manageKey)) && ctx.platform !== "win32") {
@@ -265,7 +284,8 @@ export function loadConfig(opts: LoadOptions = {}): LoadedConfig {
         }
       }
     } catch (e) {
-      warnings.push(`Config file ${configPath} is not valid JSON and was ignored: ${(e as Error).message}`);
+      configFileBroken = true;
+      warnings.push(`Config file ${configPath} is not valid JSON and was ignored (file access is off until it is fixed): ${(e as Error).message}`);
     }
   }
 
@@ -331,6 +351,8 @@ export function loadConfig(opts: LoadOptions = {}): LoadedConfig {
   const maxResponseBytes = intField("maxResponseBytes", DEFAULT_MAX_RESPONSE_BYTES, MIN_MAX_RESPONSE_BYTES);
   const maxResultBytes = intField("maxResultBytes", DEFAULT_MAX_RESULT_BYTES, MIN_MAX_RESULT_BYTES);
   const chatBudgetMs = intField("chatBudgetMs", DEFAULT_CHAT_BUDGET_MS, MIN_TIMEOUT_MS);
+  const fileMaxBytes = intField("fileMaxBytes", DEFAULT_FILE_MAX_BYTES, 1);
+  const filesMaxTotal = intField("filesMaxTotal", DEFAULT_FILES_MAX_TOTAL, 1);
 
   const stripRaw = pick("stripAdditionalProperties");
   const stripAdditionalProperties = stripRaw === undefined ? false : /^(1|true|yes|on)$/i.test(String(stripRaw));
@@ -349,7 +371,7 @@ export function loadConfig(opts: LoadOptions = {}): LoadedConfig {
     const v = String(showRaw).toLowerCase();
     if (/^(1|true|yes|on|show)$/.test(v)) showUpstreamSkillTools = "show";
     else if (/^(0|false|no|off|hide)$/.test(v)) showUpstreamSkillTools = "hide";
-    else if (v !== "auto") warnings.push(`${ENV.showUpstreamSkillTools}="${v}" is not auto|true|false; using auto.`);
+    else if (v !== "auto") warnings.push(`${ENV.showUpstreamSkillTools}="${v}" is not auto, show or hide; using auto.`);
   }
 
   const config: BridgeConfig = {
@@ -374,12 +396,25 @@ export function loadConfig(opts: LoadOptions = {}): LoadedConfig {
     maxResponseBytes,
     maxResultBytes,
     chatBudgetMs,
+    providerPlans: listOrText(pick("providerPlans")),
+    // A broken config file may have restricted file access, so it must not fall back to the default folder.
+    fileRoots: listOrText(pick("fileRoots")) ?? (configFileBroken ? "off" : undefined),
+    fileMaxBytes,
+    filesMaxTotal,
   };
 
   // One key for proxy and MCP is the normal case: a blank MCP key reuses the API key.
-  if (config.mcpKey === undefined && config.apiKey !== undefined) {
+  // A separate MCP key equal to the API key is the same case: some setup dialogs
+  // (Antigravity) insist on a value, and people paste the API key again.
+  if (config.apiKey !== undefined && (config.mcpKey === undefined || config.mcpKey === config.apiKey)) {
     config.mcpKey = config.apiKey;
     sources.mcpKey = "apiKey";
+  }
+  // A management key equal to the MCP key adds nothing: the MCP session already uses that key.
+  if (config.manageKey !== undefined && config.manageKey === config.mcpKey) {
+    config.manageKey = undefined;
+    sources.manageKey = "default";
+    warnings.push("The management key is the same as the MCP key, so it is ignored. Leave it blank (or -) unless you have a separate key with the manage scope.");
   }
 
   let endpoints: Endpoints | undefined;
@@ -391,6 +426,12 @@ export function loadConfig(opts: LoadOptions = {}): LoadedConfig {
   }
 
   return { config, sources, endpoints, endpointError, configPath, configFileFound, savePath, warnings };
+}
+
+/** A list setting kept as one comma-separated string (entries may contain spaces). */
+function listOrText(v: string | string[] | boolean | number | undefined): string | undefined {
+  if (v === undefined) return undefined;
+  return Array.isArray(v) ? v.join(", ") : String(v);
 }
 
 export function endpointOverrides(c: Pick<BridgeConfig, "proxyUrl" | "mcpUrl" | "sseUrl">): EndpointOverrides {
