@@ -42,6 +42,7 @@ export const ENV_SUFFIX = {
   logLevel: "LOG_LEVEL",
   skillTools: "SKILL_TOOLS",
   showUpstreamSkillTools: "SHOW_UPSTREAM_SKILL_TOOLS",
+  skillPrompts: "SKILL_PROMPTS",
   maxResponseBytes: "MAX_RESPONSE_BYTES",
   maxResultBytes: "MAX_RESULT_BYTES",
   chatBudgetMs: "CHAT_BUDGET_MS",
@@ -107,6 +108,8 @@ export interface BridgeConfig {
   logLevel?: string;
   skillTools: SkillToolsMode;
   showUpstreamSkillTools: ShowUpstreamSkillTools;
+  /** Offer one MCP prompt per installed skill. */
+  skillPrompts: boolean;
   maxResponseBytes: number;
   maxResultBytes: number;
   chatBudgetMs: number;
@@ -157,6 +160,7 @@ export const ConfigFileSchema = z.object({
   logLevel: z.string().optional(),
   skillTools: z.string().optional(),
   showUpstreamSkillTools: z.union([z.boolean(), z.string()]).optional(),
+  skillPrompts: z.union([z.boolean(), z.string()]).optional(),
   maxResponseBytes: z.union([z.number(), z.string()]).optional(),
   maxResultBytes: z.union([z.number(), z.string()]).optional(),
   chatBudgetMs: z.union([z.number(), z.string()]).optional(),
@@ -374,6 +378,9 @@ export function loadConfig(opts: LoadOptions = {}): LoadedConfig {
     else if (v !== "auto") warnings.push(`${ENV.showUpstreamSkillTools}="${v}" is not auto, show or hide; using auto.`);
   }
 
+  const promptsRaw = pick("skillPrompts");
+  const skillPrompts = promptsRaw === undefined || !/^(0|false|no|off|hide)$/i.test(String(promptsRaw));
+
   const config: BridgeConfig = {
     baseUrl: str("baseUrl"),
     proxyUrl: str("proxyUrl"),
@@ -393,6 +400,7 @@ export function loadConfig(opts: LoadOptions = {}): LoadedConfig {
     logLevel: str("logLevel"),
     skillTools,
     showUpstreamSkillTools,
+    skillPrompts,
     maxResponseBytes,
     maxResultBytes,
     chatBudgetMs,

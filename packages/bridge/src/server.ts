@@ -25,7 +25,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { BRIDGE_TOOLS, PROXY_TOOLS, globToRegExp, hasUntrustedOutput, hiddenReason, lookupTool, makeToolFilter, usesManageKey, type ToolClass, type ToolFilter } from "./classify.js";
-import { BRIDGE_NAME, CHAT_TOOL_NAME, DISPLAY_NAME_VERSION, MODELS_TOOL_NAME, SKILL_NAME, STATUS_TOOL_NAME, cliCommand, envName } from "./brand.js";
+import { BRAND, BRIDGE_NAME, CHAT_TOOL_NAME, DISPLAY_NAME_VERSION, MODELS_TOOL_NAME, SKILL_NAME, STATUS_TOOL_NAME, cliCommand, envName } from "./brand.js";
 import type { LoadedConfig } from "./config.js";
 import { PROVIDER_REJECTED_FIX, annotateToolResult, explainError, messageOf, providerRejected, resultText, statusOf } from "./errors.js";
 import { capResult, cutNotice, fenceId, fenceResult, redactResult, replyNotice, untrustedNotice } from "./fence.js";
@@ -476,14 +476,14 @@ export class Bridge {
 
   /** prompts/list: the self-test, then one prompt per installed skill, named by slug. */
   async listPrompts(): Promise<Prompt[]> {
-    const own: Prompt[] = [{ name: SELFTEST_PROMPT_NAME, title: "Run the OZ OmniRoute self-test", description: "Test the connection, models, chat, skills and gateway tools, and show one PASS or FAIL line for each." }];
-    if (!this.bridgeToolVisible(SKILL_READ_TOOL) || !(await this.skillsListed())) return own;
+    const own: Prompt[] = [{ name: SELFTEST_PROMPT_NAME, title: BRAND.selftestPrompt.title, description: BRAND.selftestPrompt.description }];
+    if (!this.loaded.config.skillPrompts || !this.bridgeToolVisible(SKILL_READ_TOOL) || !(await this.skillsListed())) return own;
     const skills = this.skills!.entries.filter((e) => e.promptName !== SELFTEST_PROMPT_NAME);
     return own.concat(skills.map((e) => ({ name: e.promptName, title: e.name, description: e.description || `Installed skill ${e.name}` })));
   }
 
   async getPrompt(name: string): Promise<GetPromptResult> {
-    if (name === SELFTEST_PROMPT_NAME) return { description: "Run the OZ OmniRoute self-test", messages: [{ role: "user", content: { type: "text", text: SELFTEST_PROMPT_TEXT } }] };
+    if (name === SELFTEST_PROMPT_NAME) return { description: BRAND.selftestPrompt.title, messages: [{ role: "user", content: { type: "text", text: SELFTEST_PROMPT_TEXT } }] };
     if (!this.bridgeToolVisible(SKILL_READ_TOOL)) throw new McpError(ErrorCode.InvalidParams, `Unknown prompt: ${name}`);
     const problem = await this.skillsReady();
     if (problem) throw new McpError(ErrorCode.InvalidParams, redact(problem));

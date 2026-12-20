@@ -70,6 +70,7 @@ Profile file: `profiles/<host>_<port>.json` in the config file's folder, for exa
 | `OZ_TOOL_DENY` | `toolDeny` | Comma list of globs to hide. Deny always wins. |
 | `OZ_SKILL_TOOLS` | `skillTools` | `catalog` (default), `per-skill` or `off`. |
 | `OZ_SHOW_UPSTREAM_SKILL_TOOLS` | `showUpstreamSkillTools` | `auto` (default), `show` or `hide`. |
+| `OZ_SKILL_PROMPTS` | `skillPrompts` | `on` (default) or `off`. One MCP prompt per installed skill. The Claude Desktop extension sets `off`. |
 | `OZ_STRIP_ADDITIONAL_PROPERTIES` | `stripAdditionalProperties` | `1` to remove `additionalProperties` from tool schemas, for agents that reject it. |
 
 ## Chat

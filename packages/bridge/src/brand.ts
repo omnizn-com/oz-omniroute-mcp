@@ -35,6 +35,8 @@ export interface BrandFile {
   longDescriptionMcpb: string;
   compatibility: string;
   disclaimer: string;
+  /** The self-test prompt. {{selftest}} in text stands for the tool name. */
+  selftestPrompt: { name: string; title: string; description: string; text: string };
 }
 
 function loadBrand(): BrandFile {

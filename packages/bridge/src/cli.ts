@@ -73,6 +73,7 @@ Environment (overrides the config file; empty values count as unset):
   ${E("FILES_MAX_TOTAL")}all input files of one call, default 1048576
   ${E("SKILL_TOOLS")}catalog (default) | per-skill | off
   ${E("SHOW_UPSTREAM_SKILL_TOOLS")}auto (default) | show | hide
+  ${E("SKILL_PROMPTS")}on (default) | off
   ${E("LOG_LEVEL")}error | warn | info (default) | debug   (stderr only)
   ${E("CONFIG")}config file path
 Config file: %APPDATA%\\${CONFIG_DIR}\\config.json (Windows), $XDG_CONFIG_HOME or ~/.config/${CONFIG_DIR}/config.json.

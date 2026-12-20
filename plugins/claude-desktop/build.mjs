@@ -29,9 +29,18 @@ export function buildManifest(version) {
       mcp_config: {
         command: "node",
         args: [`\${__dirname}/server/${BRAND.bundleFile}`, "serve"],
-        env: Object.fromEntries(SETTINGS.map((s) => [s.env, "${user_config." + s.id + "}"])),
+        env: { ...Object.fromEntries(SETTINGS.map((s) => [s.env, "${user_config." + s.id + "}"])), [BRAND.env.SKILL_PROMPTS]: "off" },
       },
     },
+    // Claude Desktop only runs prompts that are declared here, with exactly the text the bridge returns.
+    // Skill prompts come from the user's server and are not known at build time, so env turns them off.
+    prompts: [
+      {
+        name: BRAND.selftestPrompt.name,
+        description: BRAND.selftestPrompt.description,
+        text: BRAND.selftestPrompt.text.replaceAll("{{selftest}}", BRAND.tools.selftest),
+      },
+    ],
     user_config: userConfigEntries(version),
     compatibility: { platforms: ["darwin", "win32", "linux"], runtimes: { node: ">=20.0.0" } },
   };

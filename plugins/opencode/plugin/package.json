@@ -1,6 +1,6 @@
 {
   "name": "opencode-oz-omniroute",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "OpenCode V2 plugin for OZ OmniRoute MCP Client by OmniZen Apps: registers the MCP bridge and the usage skill, with optional provider registration. The name and version are set from brand.json at build time.",
   "author": "OmniZen Apps (https://apps.omnizn.com)",
   "type": "module",

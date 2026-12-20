@@ -314,7 +314,7 @@ export async function runSetup(opts: SetupOptions): Promise<number> {
 
 /** Settings setup does not ask about. Every one is kept, so a new setup never loosens a restriction. */
 const KEPT = [
-  "toolAllow", "toolDeny", "timeoutMs", "stripAdditionalProperties", "logLevel", "skillTools", "showUpstreamSkillTools",
+  "toolAllow", "toolDeny", "timeoutMs", "stripAdditionalProperties", "logLevel", "skillTools", "showUpstreamSkillTools", "skillPrompts",
   "maxResponseBytes", "maxResultBytes", "chatBudgetMs", "providerPlans", "fileRoots", "fileMaxBytes", "filesMaxTotal",
 ] as const;
 

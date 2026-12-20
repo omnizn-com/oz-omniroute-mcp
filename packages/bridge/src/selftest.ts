@@ -8,7 +8,7 @@
  */
 import type { CallToolResult, Tool } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { CHAT_TOOL_NAME, DISPLAY_NAME, MODELS_TOOL_NAME, SKILL_LIST_TOOL_NAME, SKILL_READ_TOOL_NAME, cliCommand, envName } from "./brand.js";
+import { BRAND, CHAT_TOOL_NAME, DISPLAY_NAME, MODELS_TOOL_NAME, SKILL_LIST_TOOL_NAME, SKILL_READ_TOOL_NAME, cliCommand, envName } from "./brand.js";
 import { NO_ACCOUNT_FIX, noProviderAccount } from "./chat-extras.js";
 import { HttpError, PROVIDER_REJECTED_FIX, explainError, isNetworkError, isTimeout, messageOf, providerRejected, resultText, statusOf, truncate, type ExplainContext } from "./errors.js";
 import { redact } from "./log.js";
@@ -39,9 +39,8 @@ export const SELFTEST_TOOL: Tool = {
   annotations: { title: "Self-test", readOnlyHint: false, destructiveHint: false, openWorldHint: true },
 };
 
-export const SELFTEST_PROMPT_TEXT = `Run the plugin self-test: call the ${SELFTEST_TOOL_NAME} tool once, then copy its whole result to me word for word, in a code block, starting with the version line. ` +
-  `Do not run checks of your own, call other tools, or turn the result into a table or summary. If a check failed, repeat the fix it gives in one sentence. ` +
-  `If you have no ${SELFTEST_TOOL_NAME} tool, do not improvise a test: tell me the installed plugin is older than 0.3.1 and has to be updated.`;
+/** The Claude Desktop manifest declares the same text: Desktop refuses a prompt whose text differs. */
+export const SELFTEST_PROMPT_TEXT = BRAND.selftestPrompt.text.replaceAll("{{selftest}}", SELFTEST_TOOL_NAME);
 
 export type CheckState = "PASS" | "FAIL" | "SKIP";
 export interface SelftestCheck {

@@ -20,5 +20,11 @@
   "longDescription": "A client for an OmniRoute server. First, an LLM proxy client: chat with the model you choose, with automatic fallback to other models when one fails, and list the model ids your key can use. Second, OmniRoute's MCP gateway tools, read-only by default. A tool profile setting allows more. Third, bundled skills that teach the agent model choice, privacy, free-tier limits, provider quirks and troubleshooting. Enter the server address once. The API, MCP stream and MCP SSE URLs fill in from it and stay editable. The chat part also works with other OpenAI-compatible proxies. Unofficial. Made by OmniZen Apps; not affiliated with or endorsed by the OmniRoute project.",
   "longDescriptionMcpb": "A client for an OmniRoute server. First, an LLM proxy client: chat with the model you choose, with automatic fallback to other models when one fails, and list the model ids your key can use. Second, OmniRoute's MCP gateway tools, read-only by default. A tool profile setting allows more. The usage guide (model choice, privacy, free-tier limits, provider quirks and troubleshooting) ships as docs inside the extension, in docs/oz-omniroute-guide. Enter the server address once. The API, MCP stream and MCP SSE URLs fill in from it and stay editable. The chat part also works with other OpenAI-compatible proxies. Unofficial. Made by OmniZen Apps; not affiliated with or endorsed by the OmniRoute project.",
   "compatibility": "The chat tools also work with other OpenAI-compatible proxies.",
-  "disclaimer": "Unofficial. Made by OmniZen Apps; not affiliated with or endorsed by the OmniRoute project."
+  "disclaimer": "Unofficial. Made by OmniZen Apps; not affiliated with or endorsed by the OmniRoute project.",
+  "selftestPrompt": {
+    "name": "selftest",
+    "title": "Run the OZ OmniRoute self-test",
+    "description": "Test the connection, models, chat, skills and gateway tools, and show one PASS or FAIL line for each.",
+    "text": "Run the plugin self-test: call the {{selftest}} tool once, then copy its whole result to me word for word, in a code block, starting with the version line. Do not run checks of your own, call other tools, or turn the result into a table or summary. If a check failed, repeat the fix it gives in one sentence. If you have no {{selftest}} tool, do not improvise a test: tell me the installed plugin is older than 0.3.1 and has to be updated."
+  }
 }

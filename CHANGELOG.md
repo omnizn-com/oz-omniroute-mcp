@@ -2,6 +2,17 @@
 
 Notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.5 - 2026-12-19 (alpha)
+
+### Fixed
+
+- Claude Desktop: the self-test in the **+** menu works. It failed with "Failed to attach prompt", because the extension did not declare it.
+- Claude Desktop: installed skills are no longer listed in the **+** menu, where they failed in the same way. Ask for a skill in words instead.
+
+### Added
+
+- `OZ_SKILL_PROMPTS=off` leaves out the prompt per installed skill. The Claude Desktop extension uses it.
+
 ## 0.3.4 - 2026-12-19 (alpha)
 
 ### Fixed

@@ -18,10 +18,10 @@ Last updated: 2026-12-19.
 
 | Agent | Agent version | Plugin version | Result |
 |---|---|---|---|
-| Claude Code CLI (terminal) | 2.1.353 | 0.3.3 | Tested. The self-test gave 7 passed, 0 failed. The `gateway-task-owner` subagent completed a task on an earlier build. |
-| Claude Desktop extension (`.mcpb`) | app 19.39161.4.0 | 0.3.3 | Tested. The self-test gave 7 passed, 0 failed. |
+| Claude Code CLI (terminal) | 2.1.353 | 0.3.4 | Tested. The self-test gave 7 passed, 0 failed. The `gateway-task-owner` subagent completed a task on an earlier build. |
+| Claude Desktop extension (`.mcpb`) | app 19.39161.4.0 | 0.3.4 | Tested. The self-test gave 7 passed, 0 failed when asked for in words. Picking it in the **+** menu fails up to 0.3.4; fixed in 0.3.5, not yet tested there. |
 | Claude desktop app, Code tab (Claude Code) | app 19.39161.4.0 | 0.3.0 | Connected, and chat with a named model worked. Not tested with 0.3.3 yet. |
-| Google Antigravity CLI (`agy`) | 1.6.1 | 0.3.3 | Tested. The self-test gave 7 passed, 0 failed. The setup dialog rejects empty fields; `-` works for optional fields. |
+| Google Antigravity CLI (`agy`) | 1.6.1 | 0.3.4 | Tested. The self-test gave 7 passed, 0 failed. The setup dialog rejects empty fields; `-` works for optional fields. |
 | Google Antigravity desktop | 2.42.0 | 0.3.0 | Chat, the skill list, reading a skill and a management-only read worked. Version 0.3.3 is installed; tool calls with it are not tested yet. |
 | OpenAI Codex | | | Not tested. Help wanted. |
 | OpenCode | | | Not tested. Help wanted. |

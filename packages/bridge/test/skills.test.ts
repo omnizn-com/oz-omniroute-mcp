@@ -445,6 +445,14 @@ describe("Bridge skill tools", () => {
     expect(read.annotations?.readOnlyHint).toBe(true);
   });
 
+  it("OZ_SKILL_PROMPTS=off leaves out the skill prompts and keeps the skill tools", async () => {
+    const on = bridgeWith({}).bridge;
+    expect((await on.listPrompts()).length).toBeGreaterThan(1);
+    const off = bridgeWith({}, { [E("SKILL_PROMPTS")]: "off" }).bridge;
+    expect((await off.listPrompts()).map((p) => p.name)).toEqual(["selftest"]);
+    expect((await off.listTools()).map((t) => t.name)).toContain("oz_skill_read");
+  });
+
   it("OZ_SHOW_UPSTREAM_SKILL_TOOLS=true shows them again", async () => {
     const { bridge } = bridgeWith({ extraTools: ["skill_cloudflare"] }, { [E("TOOL_PROFILE")]: "standard", [E("SHOW_UPSTREAM_SKILL_TOOLS")]: "true" });
     expect((await bridge.listTools()).map((t) => t.name)).toContain("skill_cloudflare");
