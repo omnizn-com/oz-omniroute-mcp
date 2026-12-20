@@ -12,7 +12,7 @@ Problems in OmniRoute itself belong to the [OmniRoute project](https://github.co
 
 ## Supported versions
 
-Only the latest release gets security fixes.
+This is alpha software. Only the latest release gets security fixes; there are no fixes for older alpha versions.
 
 ## How the plugin handles keys
 

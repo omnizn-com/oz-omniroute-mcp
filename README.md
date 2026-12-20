@@ -1,5 +1,7 @@
 # OZ OmniRoute MCP Client
 
+> **Alpha release.** Tested with Claude Code, Claude Desktop and the Antigravity CLI (`agy`) against OmniRoute 3.8.55. Expect rough edges, and changes that break your setup before version 1.0. Please report problems in [Issues](https://github.com/omnizn-com/oz-omniroute-mcp/issues).
+
 Connect AI agents to your [OmniRoute](https://github.com/cheaper-inference/OmniRoute) server. By [OmniZen Apps](https://apps.omnizn.com).
 
 > Unofficial: not affiliated with or endorsed by the OmniRoute project.
@@ -86,7 +88,7 @@ For agents without a settings dialog, run the same program with `setup` instead 
 | Agent | Status |
 |---|---|
 | Claude Code | Tested: the self-test passed |
-| Claude Desktop extension | Tested: tool calls passed |
+| Claude Desktop extension | Tested: the self-test passed |
 | Antigravity CLI (`agy`) | Tested: the self-test passed |
 | Google Antigravity desktop app | Installed and connected; tool calls not tested yet |
 | Codex, OpenCode, Hermes | Not tested yet. Help wanted. |

@@ -1,5 +1,7 @@
 # Documentation
 
+This is an alpha release: settings and behaviour can change before version 1.0.
+
 Start with the [README](../README.md), then the install guide for your agent.
 
 ## Set up

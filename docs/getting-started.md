@@ -1,5 +1,7 @@
 # Check the connection and try your first prompts
 
+This is an alpha release. If a step does not work as written, please [open an issue](https://github.com/omnizn-com/oz-omniroute-mcp/issues/new/choose).
+
 Installing the plugin connects your agent to the server and adds the usage skill. This page shows how to confirm it works and what to ask first.
 
 ## 1. Run the self-test
